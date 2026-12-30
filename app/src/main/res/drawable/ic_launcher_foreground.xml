@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wrap the logo PNG with inset so the full image fits inside the adaptive
-     icon safe zone (center 72dp of the 108dp canvas). Bumped 12%→16% so the logo
-     circle no longer touches the launcher mask edge (was clipped right at the rim);
-     ~4 more units of padding on the 108 canvas. Bigger = smaller logo, more padding. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/rimdroid_logo"
-    android:inset="16%"/>
+<!-- The clone's own icon: a square drop of water with the RimDroid logo inside. It fills the whole
+     108dp canvas; the drop itself ends just inside the 72dp that a rounded-square mask leaves. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_drop"
+    android:gravity="fill"/>

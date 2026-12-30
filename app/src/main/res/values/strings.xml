@@ -116,7 +116,7 @@
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in RimDroid Clone %1$s</string>
     <string name="release_notes_open">What\'s new</string>
-    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• Q and E while building</b>\nWith auto-hide on, Q and E come up as soon as you place something and stay until you are done. The other buttons keep hiding.\n\n<b>• Smoother bottom tabs</b>\nThe highlight slides first, then the new page fades in. The background dims gradually.\n\n<b>• The game card stays in place</b>\nOnly the log and the news scroll.\n\n<b>🔧 FIXED</b>\n\n<b>• Lighter</b>\nLauncher background, side menu and the button effects in game.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
+    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• New app icon</b>\nA square drop of water with the RimDroid logo inside, so the clone is easy to tell from the original RimDroid.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">RimDroid on X</string>
     <string name="link_reddit">RimDroid on Reddit</string>
