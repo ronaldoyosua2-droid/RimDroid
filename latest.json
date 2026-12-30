@@ -1,0 +1,9 @@
+{
+  "versionCode": 59,
+  "versionName": "1.0.0-test7",
+  "apk": "RimDroid-Clone-1.0.0-test7.apk",
+  "size": 102370859,
+  "sha256": "9dd94339ac30e3b414d84c5be4e4448be1da79a4af97e2a075c38306a4f492f8",
+  "notes": "✨ NEW\n\n• Updates inside the app\nWhen a new RimDroid Clone is out, a window says so and Update downloads it. To check yourself: side menu → GitHub icon.\n\n• Auto-hide button opacity\nSet apart from the cursor, camera and mouse-click controls. Gear on the game card → Controls (shown while auto-hide is on).\n\n• Bottom tabs\nThe highlight slides to the tab you tap.\n\n• More glass\nSide menu, cards, buttons and dialogs follow the theme.\n\n🔧 FIXED\n\n• Game card\nBack at the top of the home screen.",
+  "notes_in": "✨ BARU\n\n• Update dari dalam aplikasi\nKalau ada RimDroid Clone versi baru, muncul jendela dan tombol Perbarui langsung mengunduhnya. Mau cek sendiri: menu samping → ikon GitHub.\n\n• Opacity tombol auto-hide\nDiatur terpisah dari analog dan klik mouse. Ikon gerigi di kartu game → Controls (muncul kalau auto-hide menyala).\n\n• Tab bawah\nSorotannya bergeser ke tab yang diketuk.\n\n• Lebih banyak kaca\nMenu samping, kartu, tombol, dan dialog sekarang ikut glass.\n\n🔧 PERBAIKAN\n\n• Kartu game\nKembali ke atas di layar awal."
+}
