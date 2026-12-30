@@ -288,6 +288,7 @@ public class LauncherActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        AppUpdate.onResume(this);
         inFront = this;
         // Downloaded mods that waited for the game to close or for us to come back. A moment later:
         // a home screen shortcut brings us up only to start the game.
@@ -433,158 +434,18 @@ public class LauncherActivity extends AppCompatActivity {
                 .show();
     }
 
-    // ---- Update check (installed vs latest GitHub release) ---------------------
+    // ---- Updates of the clone itself (AppUpdate) ---------------------
 
-    /** Fetch the latest GitHub release tag and compare it to the installed version. */
-    private void checkForUpdates() {
-        final String installed = installedVersion();
-        toast("Checking for updates…");
-        new Thread(() -> {
-            String[] res = fetchLatestTag();   // {tag, error}
-            final String fLatest = res[0], fErr = res[1];
-            if (fLatest != null) {
-                LauncherPreferences lp = LauncherPreferences.getSingleton();
-                if (lp != null) lp.setLatestSeenTag(fLatest);   // keep the badge state in sync
-            }
-            ui.post(() -> { showUpdateDialog(installed, fLatest, fErr); refreshUpdateBadge(); });
-        }, "rd-update-check").start();
-    }
-
-    private String installedVersion() {
-        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
-        catch (Exception e) { return "?"; }
-    }
-
-    /** Fetch the latest release tag from GitHub. Returns {tag|null, error|null}. */
-    private static String[] fetchLatestTag() {
-        try {
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                    new java.net.URL("https://api.github.com/repos/udarmolota/rimdroid/releases/latest")
-                            .openConnection();
-            c.setRequestProperty("Accept", "application/vnd.github+json");
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            int code = c.getResponseCode();
-            try {
-                if (code == 200) {
-                    java.io.BufferedReader r = new java.io.BufferedReader(
-                            new java.io.InputStreamReader(c.getInputStream()));
-                    StringBuilder sb = new StringBuilder(); String ln;
-                    while ((ln = r.readLine()) != null) sb.append(ln);
-                    r.close();
-                    com.google.gson.JsonObject o =
-                            com.google.gson.JsonParser.parseString(sb.toString()).getAsJsonObject();
-                    if (o.has("tag_name") && !o.get("tag_name").isJsonNull())
-                        return new String[]{ o.get("tag_name").getAsString(), null };
-                    return new String[]{ null, "no tag in response" };
-                } else if (code == 404) {
-                    return new String[]{ null, "no releases published yet" };
-                }
-                return new String[]{ null, "GitHub returned " + code };
-            } finally { c.disconnect(); }
-        } catch (Exception e) {
-            return new String[]{ null, e.getMessage() };
-        }
-    }
-
-    /** True only if the seen GitHub tag is STRICTLY NEWER than the installed version. A plain
-     *  "differs" check falsely badged dev builds that run AHEAD of the public release. */
-    private boolean updateAvailable() {
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null) return false;
-        String tag = lp.getLatestSeenTag();
-        if (tag == null || tag.trim().isEmpty()) return false;
-        return compareVersions(tag.replaceFirst("^[vV]", ""), installedVersion()) > 0;
-    }
-
-    /** Compare dotted version strings numerically ("0.2.10" > "0.2.3"). >0 if a is newer than b. The "v"
-     *  of a re-upload separates like a dot: 0.3.4v2 is newer than 0.3.4. */
-    private static int compareVersions(String a, String b) {
-        String[] pa = a.split("[.\\-+ vV]"), pb = b.split("[.\\-+ vV]");
-        int n = Math.max(pa.length, pb.length);
-        for (int i = 0; i < n; i++) {
-            int x = i < pa.length ? parseIntSafe(pa[i]) : 0;
-            int y = i < pb.length ? parseIntSafe(pb[i]) : 0;
-            if (x != y) return Integer.compare(x, y);
-        }
-        return 0;
-    }
-
-    private static int parseIntSafe(String s) {
-        try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; }
-    }
+    private void checkForUpdates() { AppUpdate.showVersion(this, this::refreshUpdateBadge); }
 
     private void refreshUpdateBadge() {
         View dot = findViewById(R.id.update_badge);
-        if (dot != null) dot.setVisibility(updateAvailable() ? View.VISIBLE : View.GONE);
+        if (dot != null) dot.setVisibility(AppUpdate.available(this) ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * Once per day, on launcher start, ask GitHub for the latest release and remember it so the
-     * drawer can badge the GitHub icon. The attempt DAY is recorded before the network call, so a
-     * phone with no internet still tries at most once a day. The stored tag is compared to the live
-     * installed version in {@link #updateAvailable()}, so the badge clears itself after an update.
-     */
     private void maybeDailyUpdateCheck() {
         refreshUpdateBadge();   // reflect whatever we already know, every start
-        maybeShowUpdateDialog();
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null) return;
-        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
-                .format(new java.util.Date());
-        if (today.equals(lp.getUpdateCheckDay())) return;   // already tried today
-        lp.setUpdateCheckDay(today);                        // count the attempt now (even if it fails)
-        new Thread(() -> {
-            String[] res = fetchLatestTag();
-            if (res[0] == null) return;                     // offline/failed — try again tomorrow
-            LauncherPreferences p = LauncherPreferences.getSingleton();
-            if (p != null) p.setLatestSeenTag(res[0]);
-            ui.post(() -> { refreshUpdateBadge(); maybeShowUpdateDialog(); });
-        }, "rd-daily-update-check").start();
-    }
-
-    /**
-     * Once per release: when the daily check has found one newer than the installed version, a window
-     * says so and offers GitHub (as in KenshiDroid). Remembered by the release's tag, so the next window
-     * comes with the next release; the badge stays as it is.
-     */
-    private void maybeShowUpdateDialog() {
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null || isFinishing() || isDestroyed() || !updateAvailable()) return;
-        String tag = lp.getLatestSeenTag();
-        if (tag.equals(lp.getUpdateDialogTag())) return;
-        lp.setUpdateDialogTag(tag);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.update_new_title, tag.replaceFirst("^[vV]", "")))
-                .setMessage(getString(R.string.update_new_message, installedVersion()))
-                .setPositiveButton(R.string.update_open_github, (d, w) -> openUrl(getString(R.string.url_github_releases)))
-                .setNegativeButton(R.string.update_later, null)
-                .show();
-    }
-
-    private void showUpdateDialog(String installed, String latest, String err) {
-        String norm = latest != null ? latest.replaceFirst("^[vV]", "") : null;
-        boolean upToDate = norm != null && compareVersions(norm, installed) <= 0;
-        String msg;
-        if (latest == null) {
-            msg = "Installed: " + installed + "\n\nCouldn't check the latest version"
-                    + (err != null ? " (" + err + ")" : "") + ".";
-        } else if (upToDate) {
-            msg = "Installed: " + installed + "\nLatest: " + latest + "\n\nYou're up to date.";
-        } else {
-            msg = "Installed: " + installed + "\nLatest on GitHub: " + latest
-                    + "\n\nA newer version is available.";
-        }
-        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
-                .setTitle("App version")
-                .setMessage(msg)
-                .setNeutralButton(R.string.release_notes_open, (d, w) ->
-                        com.rimdroid.fragments.LauncherFragment.showReleaseNotes(this))
-                .setNegativeButton("Close", null);
-        if (latest == null || !upToDate) {
-            b.setPositiveButton("Open GitHub", (d, w) -> openUrl(getString(R.string.url_github_releases)));
-        }
-        b.show();
+        AppUpdate.checkOnStart(this, this::refreshUpdateBadge);
     }
 
     /** Open a URL in the user's browser (community / updates links). */

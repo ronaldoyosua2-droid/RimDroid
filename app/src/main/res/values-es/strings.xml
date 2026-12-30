@@ -570,4 +570,18 @@
     <string name="mods_other_version">No es para RimWorld %1$s, el juego podría no iniciar con este mod:%2$s</string>
     <string name="transfer_broken">Estas partidas están cortadas en el zip y se omitieron. Expórtalas de nuevo:\n%1$s</string>
     <string name="transfer_mod_settings">Ajustes de mods: %1$d archivos. Adaptados a una carpeta renombrada: %2$d. Mod no instalado aquí: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">Ya está RimDroid Clone %1$s</string>
+    <string name="clone_update_message">Tienes la %1$s. La descarga ocupa %2$d MB. Tu juego, mods y partidas se conservan.</string>
+    <string name="clone_update_go">Actualizar</string>
+    <string name="clone_update_checking">Buscando actualizaciones…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">Tienes la versión más reciente.</string>
+    <string name="clone_update_check_failed">No se pudo buscar una versión nueva: %1$s</string>
+    <string name="clone_update_downloading">Descargando: %1$d%% (%2$d de %3$d MB)\nMantén abierto RimDroid Clone.</string>
+    <string name="clone_update_failed">La actualización falló: %1$s</string>
+    <string name="clone_update_retry">Reintentar</string>
+    <string name="clone_update_game_running">La actualización está lista. Guarda y cierra el juego y luego toca Actualizar.</string>
+    <string name="clone_update_permission">La actualización está lista. Android necesita tu permiso una vez: activa «Permitir desde esta fuente» para RimDroid Clone y vuelve aquí.</string>
+    <string name="clone_update_open_settings">Abrir ajustes</string>
 </resources>

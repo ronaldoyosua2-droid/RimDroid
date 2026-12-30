@@ -15,4 +15,18 @@
     <string name="release_notes_body"><b>🔧 PERBAIKAN</b>\n\n<b>• Setelan mod ikut pindah</b>\nImpor Game settings sekarang juga berlaku untuk mod yang nama foldernya berbeda di sini, misalnya mod LFS UI Rethemed.\n\n<b>• Impor lebih aman</b>\nFile yang terpotong tidak lagi menimpa save atau setelan yang bagus.\n\n<b>Yang perlu dilakukan</b>\nTutup game, buka Import / export → Game settings → Import, lalu pilih ZIP dari RimDroid asli. ZIP yang lama juga bisa.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
     <string name="transfer_broken">Save berikut terpotong di dalam ZIP, jadi tidak dipasang. Ekspor ulang:\n%1$s</string>
     <string name="transfer_mod_settings">Setelan mod: %1$d file. Disesuaikan dengan nama folder mod di sini: %2$d. Modnya tidak terpasang di sini: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">RimDroid Clone %1$s sudah ada</string>
+    <string name="clone_update_message">Versimu sekarang %1$s. Ukuran unduhan %2$d MB. Game, mod, dan save tetap ada.</string>
+    <string name="clone_update_go">Perbarui</string>
+    <string name="clone_update_checking">Memeriksa versi baru…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">Kamu sudah memakai versi terbaru.</string>
+    <string name="clone_update_check_failed">Gagal memeriksa versi baru: %1$s</string>
+    <string name="clone_update_downloading">Mengunduh: %1$d%% (%2$d dari %3$d MB)\nBiarkan RimDroid Clone tetap terbuka.</string>
+    <string name="clone_update_failed">Pembaruan gagal: %1$s</string>
+    <string name="clone_update_retry">Coba lagi</string>
+    <string name="clone_update_game_running">Pembaruan siap. Simpan dan tutup gamenya dulu, lalu tekan Perbarui.</string>
+    <string name="clone_update_permission">Pembaruan siap. Android perlu izinmu sekali saja: nyalakan \"Izinkan dari sumber ini\" untuk RimDroid Clone, lalu kembali ke sini.</string>
+    <string name="clone_update_open_settings">Buka setelan</string>
 </resources>

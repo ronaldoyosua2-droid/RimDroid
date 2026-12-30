@@ -571,4 +571,18 @@
     <string name="mods_other_version">Не для RimWorld %1$s, игра может не запуститься с этим модом:%2$s</string>
     <string name="transfer_broken">Эти сохранения в архиве обрезаны и пропущены. Экспортируйте их снова:\n%1$s</string>
     <string name="transfer_mod_settings">Настройки модов: файлов %1$d. Подобрано к переименованной папке: %2$d. Мод здесь не установлен: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">Вышла версия RimDroid Clone %1$s</string>
+    <string name="clone_update_message">У вас %1$s. Размер загрузки: %2$d МБ. Игра, моды и сохранения останутся.</string>
+    <string name="clone_update_go">Обновить</string>
+    <string name="clone_update_checking">Проверка обновлений…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">У вас последняя версия.</string>
+    <string name="clone_update_check_failed">Не удалось проверить обновления: %1$s</string>
+    <string name="clone_update_downloading">Загрузка: %1$d%% (%2$d из %3$d МБ)\nНе закрывайте RimDroid Clone.</string>
+    <string name="clone_update_failed">Не удалось обновить: %1$s</string>
+    <string name="clone_update_retry">Повторить</string>
+    <string name="clone_update_game_running">Обновление готово. Сначала сохраните и закройте игру, затем нажмите «Обновить».</string>
+    <string name="clone_update_permission">Обновление готово. Один раз нужно разрешение: включите «Разрешить из этого источника» для RimDroid Clone и вернитесь сюда.</string>
+    <string name="clone_update_open_settings">Открыть настройки</string>
 </resources>
