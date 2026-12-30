@@ -569,4 +569,6 @@
     <string name="mods_install_busy">Моды ещё устанавливаются. Запустите игру, когда установка закончится.</string>
     <string name="mods_kept_old">Не обновлены: новая версия не для RimWorld %1$s. Рабочая версия осталась:%2$s</string>
     <string name="mods_other_version">Не для RimWorld %1$s, игра может не запуститься с этим модом:%2$s</string>
+    <string name="transfer_broken">Эти сохранения в архиве обрезаны и пропущены. Экспортируйте их снова:\n%1$s</string>
+    <string name="transfer_mod_settings">Настройки модов: файлов %1$d. Подобрано к переименованной папке: %2$d. Мод здесь не установлен: %3$d.</string>
 </resources>

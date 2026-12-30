@@ -570,4 +570,6 @@
     <string name="mods_install_busy">Os mods estão sendo instalados. Inicie o jogo quando terminar.</string>
     <string name="mods_kept_old">Não atualizados: a versão nova não é para o RimWorld %1$s. A versão que funciona foi mantida:%2$s</string>
     <string name="mods_other_version">Não é para o RimWorld %1$s, o jogo pode não iniciar com este mod:%2$s</string>
+    <string name="transfer_broken">Estes saves estão cortados no zip e foram ignorados. Exporte-os de novo:\n%1$s</string>
+    <string name="transfer_mod_settings">Configurações de mods: %1$d arquivos. Ajustados a uma pasta renomeada: %2$d. Mod não instalado aqui: %3$d.</string>
 </resources>

@@ -115,7 +115,7 @@
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in RimDroid Clone %1$s</string>
     <string name="release_notes_open">What\'s new</string>
-    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• Sci-fi glass buttons</b>\nOn-screen buttons are clear like water, glow dark blue while pressed, then fade back. They also appear and disappear softly.\n\n<b>• Cursor pad</b>\nThe middle is a fingerprint. While you move the cursor it lights up slowly in dark-blue cosmic fire.\n\n<b>• Camera pad</b>\nThe middle turns into an arrow that points to W, A, S or D.\n\n<b>• Space launcher</b>\nA moving space background with glass cards. Change it in the side menu → Settings → Theme.\n\n<b>• Glass settings</b>\nGear icon on the game card → Controls: opacity, the ring around the cursor pad (full, transparent, off), and a switch for the cosmic fire. Turn the fire off if the game slows down.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
+    <string name="release_notes_body"><b>🔧 FIXED</b>\n\n<b>• Mod settings come along</b>\nImporting Game settings now also works for mods whose folder has another name here, such as the LFS UI Rethemed mods.\n\n<b>• Safer import</b>\nA cut-off file no longer replaces a good save or setting.\n\n<b>What to do</b>\nClose the game, then Import / export → Game settings → Import, and pick the ZIP from the original RimDroid. Your old ZIP works too.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">RimDroid on X</string>
     <string name="link_reddit">RimDroid on Reddit</string>
@@ -603,4 +603,6 @@
     <string name="mods_install_busy">Mods are being installed. Start the game when it is done.</string>
     <string name="mods_kept_old">Not updated, the new version is not for RimWorld %1$s. Your working version stays:%2$s</string>
     <string name="mods_other_version">Not made for RimWorld %1$s, the game may not start with it:%2$s</string>
+    <string name="transfer_broken">These saves are cut off in the zip and were left out. Export them again:\n%1$s</string>
+    <string name="transfer_mod_settings">Mod settings: %1$d files. Matched to a renamed mod folder: %2$d. Mod not installed here: %3$d.</string>
 </resources>

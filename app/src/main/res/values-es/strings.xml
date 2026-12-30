@@ -568,4 +568,6 @@
     <string name="mods_install_busy">Se están instalando mods. Inicia el juego cuando termine.</string>
     <string name="mods_kept_old">Sin actualizar: la versión nueva no es para RimWorld %1$s. Se conserva la que funciona:%2$s</string>
     <string name="mods_other_version">No es para RimWorld %1$s, el juego podría no iniciar con este mod:%2$s</string>
+    <string name="transfer_broken">Estas partidas están cortadas en el zip y se omitieron. Expórtalas de nuevo:\n%1$s</string>
+    <string name="transfer_mod_settings">Ajustes de mods: %1$d archivos. Adaptados a una carpeta renombrada: %2$d. Mod no instalado aquí: %3$d.</string>
 </resources>
