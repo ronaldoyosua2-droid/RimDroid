@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tag (corner radius in dp) of a view that is a sheet of glass over SpaceBackgroundView; cards need none. -->
+    <item name="glass_pane" type="id" />
+</resources>

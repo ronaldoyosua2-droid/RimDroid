@@ -52,6 +52,7 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (LauncherPreferences.requireSingleton().isSpaceTheme()) setTheme(R.style.AppTheme_Space);
         super.onCreate(savedInstanceState);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         // Immersive fullscreen (hide status + nav bars) so the editing area matches the

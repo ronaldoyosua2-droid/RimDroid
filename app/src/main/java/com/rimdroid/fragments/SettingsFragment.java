@@ -41,6 +41,21 @@ public class SettingsFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_settings, container, false);
     }
 
+    private void bindPercent(View view, int labelId, int barId, int text, int value, java.util.function.IntConsumer save) {
+        TextView label = view.findViewById(labelId);
+        SeekBar bar = view.findViewById(barId);
+        label.setText(getString(text, value));
+        bar.setProgress(value);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int now, boolean fromUser) {
+                label.setText(getString(text, now));
+                if (fromUser) save.accept(now);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+    }
+
     /** The glass theme of the on-screen controls; its own options show only while it is on. */
     private void bindGlass(View view, com.rimdroid.InstanceSettings inst) {
         Switch sw = view.findViewById(R.id.sw_glass);
@@ -51,18 +66,12 @@ public class SettingsFragment extends Fragment {
             inst.setGlassControls(checked);
             options.setVisibility(checked ? View.VISIBLE : View.GONE);
         });
-        TextView label = view.findViewById(R.id.tv_glass_opacity);
-        SeekBar bar = view.findViewById(R.id.sb_glass_opacity);
-        label.setText(getString(R.string.glass_opacity_label, inst.getGlassOpacity()));
-        bar.setProgress(inst.getGlassOpacity());
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int value, boolean fromUser) {
-                label.setText(getString(R.string.glass_opacity_label, value));
-                if (fromUser) inst.setGlassOpacity(value);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) {}
-            @Override public void onStopTrackingTouch(SeekBar s) {}
-        });
+        bindPercent(view, R.id.tv_glass_opacity, R.id.sb_glass_opacity, R.string.glass_opacity_label,
+                inst.getGlassOpacity(), inst::setGlassOpacity);
+        bindPercent(view, R.id.tv_glass_hiding_opacity, R.id.sb_glass_hiding_opacity, R.string.glass_hiding_opacity_label,
+                inst.getGlassHidingOpacity(), inst::setGlassHidingOpacity);
+        // It means nothing while no button hides.
+        view.findViewById(R.id.ll_glass_hiding).setVisibility(inst.isAutoHideControls() ? View.VISIBLE : View.GONE);
         android.widget.RadioGroup outer = view.findViewById(R.id.rg_glass_outer);
         int now = inst.getGlassOuter();
         outer.check(now == 2 ? R.id.rb_glass_outer_full : now == 1 ? R.id.rb_glass_outer_faint : R.id.rb_glass_outer_off);
@@ -206,7 +215,10 @@ public class SettingsFragment extends Fragment {
         swHaptic.setOnCheckedChangeListener((btn, checked) -> inst.setHapticFeedback(checked));
         Switch swAutoHide = view.findViewById(R.id.sw_auto_hide);
         swAutoHide.setChecked(inst.isAutoHideControls());
-        swAutoHide.setOnCheckedChangeListener((btn, checked) -> inst.setAutoHideControls(checked));
+        swAutoHide.setOnCheckedChangeListener((btn, checked) -> {
+            inst.setAutoHideControls(checked);
+            view.findViewById(R.id.ll_glass_hiding).setVisibility(checked ? View.VISIBLE : View.GONE);
+        });
         bindGlass(view, inst);
         // In-game overlay — GLOBAL: off / classic FPS counter / full performance bar (ported from
         // ValDroid). Shows the true presented frame rate; the bar adds what it is up against.

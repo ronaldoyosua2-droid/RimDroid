@@ -5,6 +5,7 @@
     <string name="glass_label">Tombol sci-fi glass</string>
     <string name="glass_hint">Tombol di layar bening seperti air dan menyala biru tua saat dipencet. Opacity per tombol di editor hanya berlaku kalau tema ini dimatikan. Berlaku saat game dibuka lagi.</string>
     <string name="glass_opacity_label">Opacity kaca: %1$d%%</string>
+    <string name="glass_hiding_opacity_label">Opacity tombol yang auto-hide: %1$d%%</string>
     <string name="glass_outer_label">Efek luar analog mouse</string>
     <string name="glass_outer_full">Penuh</string>
     <string name="glass_outer_faint">Transparan</string>

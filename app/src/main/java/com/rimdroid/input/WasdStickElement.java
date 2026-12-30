@@ -168,7 +168,7 @@ public class WasdStickElement extends ControlElement {
     }
 
     @Override public void draw(Canvas c) {
-        GlassStyle glass = view.glass();
+        GlassStyle glass = view.glass(this);
         if (glass != null) { drawGlass(c, glass); return; }
         float cx = centerX(), cy = centerY();
         fill.setColor(0x00FFFFFF | ((int)(alpha * 0.20f) << 24));

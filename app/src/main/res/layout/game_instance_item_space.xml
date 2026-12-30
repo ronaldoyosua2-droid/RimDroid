@@ -12,6 +12,10 @@
     android:paddingEnd="8dp"
     android:paddingBottom="14dp">
 
+    <tag
+        android:id="@id/glass_pane"
+        android:value="24" />
+
     <FrameLayout
         android:layout_width="84dp"
         android:layout_height="84dp">

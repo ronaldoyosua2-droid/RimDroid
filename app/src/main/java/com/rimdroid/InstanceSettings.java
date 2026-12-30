@@ -249,6 +249,10 @@ public class InstanceSettings {
     public int getGlassOpacity() { return Math.max(10, Math.min(100, real.getInt(pfx + "glass_opacity", 100))); }
     public void setGlassOpacity(int v) { real.edit().putInt(pfx + "glass_opacity", v).apply(); }
 
+    /** The same for the controls that auto-hide, used while auto-hide is on; past 100 the glass gets a dark body. */
+    public int getGlassHidingOpacity() { return Math.max(10, Math.min(200, real.getInt(pfx + "glass_hiding_opacity", 150))); }
+    public void setGlassHidingOpacity(int v) { real.edit().putInt(pfx + "glass_hiding_opacity", v).apply(); }
+
     /** The ring around the cursor pad while it is used: 0 off, 1 faint, 2 full. */
     public int getGlassOuter() { return Math.max(0, Math.min(2, real.getInt(pfx + "glass_outer", 1))); }
     public void setGlassOuter(int v) { real.edit().putInt(pfx + "glass_outer", v).apply(); }

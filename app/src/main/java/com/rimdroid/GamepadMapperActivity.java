@@ -34,9 +34,21 @@ public class GamepadMapperActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean space = LauncherPreferences.requireSingleton().isSpaceTheme();
+        if (space) {
+            setTheme(R.style.AppTheme_Space);
+            getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+        }
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_gamepad_mapper);
+        if (space) {
+            com.rimdroid.views.SpaceBackgroundView background = new com.rimdroid.views.SpaceBackgroundView(this, null);
+            background.setCalm(true);
+            ((android.view.ViewGroup) findViewById(android.R.id.content)).addView(background, 0);
+            findViewById(R.id.mapper_root).setBackground(null);
+            findViewById(R.id.mapper_toolbar).setBackground(null);
+        }
 
         // Edge-to-edge (Android 15+ draws under the system bars): pad the root by the status-bar
         // (top) and navigation-bar (bottom) insets so the toolbar/back isn't under the notification

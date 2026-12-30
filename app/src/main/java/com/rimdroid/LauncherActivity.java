@@ -42,6 +42,7 @@ public class LauncherActivity extends AppCompatActivity {
     /** The sci-fi glass theme is on; its background, else null. */
     private boolean space;
     private com.rimdroid.views.SpaceBackgroundView spaceBackground;
+    private com.rimdroid.views.GlassTabs tabs;
     private NavController navController;
     private AppBarConfiguration appBarConfiguration;
     /** The screens of the bottom bar (menu_bottom_nav.xml); the bar is shown on these only. */
@@ -138,6 +139,7 @@ public class LauncherActivity extends AppCompatActivity {
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;
+            if (tabs != null) tabs.select(dest.getId());
             if (spaceBackground != null) spaceBackground.setCalm(dest.getId() != R.id.launcher_fragment);
             if ((binding.bottomNav.getVisibility() == View.VISIBLE) != main) {
                 binding.bottomNav.setVisibility(main ? View.VISIBLE : View.GONE);
@@ -208,7 +210,7 @@ public class LauncherActivity extends AppCompatActivity {
         binding.appbarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         binding.appbar.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         com.google.android.material.bottomnavigation.BottomNavigationView nav = binding.bottomNav;
-        nav.setBackgroundResource(R.drawable.space_glass);
+        tabs = new com.rimdroid.views.GlassTabs(nav);
         nav.setElevation(0);
         // The screen's own padding clears the system buttons here, not the bar (see the listener above).
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> insets);
@@ -216,6 +218,27 @@ public class LauncherActivity extends AppCompatActivity {
         int m = Math.round(12 * getResources().getDisplayMetrics().density);
         lp.setMargins(m, 0, m, m);
         nav.setLayoutParams(lp);
+
+        // The side menu is see-through; the screen under it goes out of focus as it slides in.
+        binding.drawerPanel.setBackgroundResource(R.drawable.space_drawer);
+        // Without that blur (Android 11) the two texts would run into each other: nearly solid there.
+        if (android.os.Build.VERSION.SDK_INT < 31) binding.drawerPanel.setBackgroundColor(0xF20C1828);
+        binding.drawerLayout.setScrimColor(0x59000814);
+        binding.drawerLayout.addDrawerListener(new androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
+            @Override public void onDrawerSlide(@NonNull View drawer, float offset) { blurContent(offset); }
+        });
+        binding.drawerLayout.post(() -> blurContent(binding.drawerLayout.isOpen() ? 1 : 0));   // open after a rotation
+    }
+
+    private int blurStep;
+
+    private void blurContent(float amount) {
+        int step = Math.round(amount * 10);
+        if (step == blurStep || android.os.Build.VERSION.SDK_INT < 31) return;
+        blurStep = step;
+        float r = step * 2.2f * getResources().getDisplayMetrics().density;
+        binding.launcherContent.setRenderEffect(step == 0 ? null : android.graphics.RenderEffect.createBlurEffect(
+                r, r, android.graphics.Shader.TileMode.CLAMP));
     }
 
     /** The icon row in the drawer header: the wiki and the external links (icons, not menu rows). */

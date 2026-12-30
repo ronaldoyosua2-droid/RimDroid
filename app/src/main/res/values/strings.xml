@@ -72,6 +72,7 @@
     <string name="glass_label">Sci-fi glass buttons</string>
     <string name="glass_hint">On-screen buttons look like clear water and glow dark blue while pressed. The opacity set per button in the editor works only with this off. Applies at the next game launch.</string>
     <string name="glass_opacity_label">Glass opacity: %1$d%%</string>
+    <string name="glass_hiding_opacity_label">Opacity of the auto-hide buttons: %1$d%%</string>
     <string name="glass_outer_label">Ring around the cursor pad</string>
     <string name="glass_outer_full">Full</string>
     <string name="glass_outer_faint">Transparent</string>

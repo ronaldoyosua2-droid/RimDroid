@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- As in values/styles.xml, plus the blur behind the window that Android 12 brought. -->
+    <style name="ThemeOverlay.RimDroid.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/RimDroid.Dialog.Title</item>
+        <item name="android:windowBlurBehindEnabled">?attr/rdDialogBlur</item>
+        <item name="android:windowBlurBehindRadius">18dp</item>
+    </style>
+</resources>

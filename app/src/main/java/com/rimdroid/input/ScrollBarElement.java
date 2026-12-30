@@ -92,7 +92,7 @@ public class ScrollBarElement extends ControlElement {
     @Override public void draw(Canvas c) {
         updateRect();
         float r = rect.width() / 2f;
-        GlassStyle glass = view.glass();
+        GlassStyle glass = view.glass(this);
         if (glass != null) {
             glass.drawBody(c, rect.centerX(), rect.centerY(), rect.width() / 2f, rect.height() / 2f, r,
                     pointerId >= 0 ? 1f : 0f, shown);

@@ -4,6 +4,11 @@
          space theme. Not colorSurfaceContainerHigh: dialogs use that one too, and must stay solid. -->
     <attr name="rdCard" format="color" />
     <attr name="rdCardStroke" format="dimension" />
+    <!-- Filled buttons: the theme's own, or a sheet of light glass in the space theme. -->
+    <attr name="rdButtonFill" format="color" />
+    <attr name="rdButtonText" format="color" />
+    <!-- Whether dialogs blur what is behind them (Android 12+, where the phone allows it). -->
+    <attr name="rdDialogBlur" format="boolean" />
 
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Accent = RimDroid brand (brick + gold) -->
@@ -59,6 +64,9 @@
 
         <item name="rdCard">?attr/colorSurfaceContainerHigh</item>
         <item name="rdCardStroke">0dp</item>
+        <item name="rdButtonFill">@color/m3_button_background_color_selector</item>
+        <item name="rdButtonText">@color/m3_button_foreground_color_selector</item>
+        <item name="rdDialogBlur">false</item>
         <item name="materialButtonStyle">@style/AppTheme.Button</item>
         <item name="navigationViewStyle">@style/AppTheme.NavigationView</item>
         <!-- Rounded, brand-title dialogs (instance picker, confirmations) for every Material dialog. -->
@@ -88,12 +96,16 @@
         <item name="colorOnSurfaceVariant">#C6E6F0</item>
         <item name="colorSurfaceContainerLowest">@color/space_page</item>
         <item name="colorSurfaceContainerLow">@color/space_menu</item>
-        <item name="colorSurfaceContainer">@color/space_menu</item>
-        <item name="colorSurfaceContainerHigh">#122236</item>
+        <item name="colorSurfaceContainer">#E60F2136</item>
+        <item name="colorSurfaceContainerHigh">@color/space_dialog</item>
         <item name="colorSurfaceContainerHighest">#1B3142</item>
         <item name="android:windowBackground">@color/space_page</item>
         <item name="rdCard">@color/space_card</item>
         <item name="rdCardStroke">1dp</item>
+        <item name="rdButtonFill">@color/space_button</item>
+        <item name="rdButtonText">@color/space_button_text</item>
+        <item name="rdDialogBlur">true</item>
         <item name="materialCardViewStyle">@style/AppTheme.Space.Card</item>
+        <item name="tabStyle">@style/AppTheme.Space.Tabs</item>
     </style>
 </resources>

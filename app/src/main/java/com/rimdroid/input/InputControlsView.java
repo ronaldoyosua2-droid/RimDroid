@@ -114,7 +114,8 @@ public class InputControlsView extends View {
             com.rimdroid.InstanceSettings is = new com.rimdroid.InstanceSettings(instanceName);
             hapticEnabled = is.isHapticFeedback();
             autoHideEnabled = is.isAutoHideControls();
-            glass = glassFrom(is, density);
+            glass = glassFrom(is, density, is.getGlassOpacity());
+            glassHiding = autoHideEnabled ? glassFrom(is, density, is.getGlassHidingOpacity()) : glass;
         } else {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             hapticEnabled = lp != null && lp.isHapticFeedback();
@@ -124,21 +125,23 @@ public class InputControlsView extends View {
 
     // ---- glass theme (GlassStyle; per-instance) ----
     private GlassStyle glass;
+    /** While auto-hide is on, the controls that hide have an opacity of their own (else the same object). */
+    private GlassStyle glassHiding;
     private long frameTime, lastFrame;
     private float frameDelta;
     private boolean moreFrames;
 
     /** How the elements draw themselves: the glass theme, or null for the classic look. */
-    GlassStyle glass() { return glass; }
+    GlassStyle glass(ControlElement el) { return el.canAutoHide() ? glassHiding : glass; }
     /** The time of the frame being drawn, and since the one before (one frame's worth after a rest). */
     long frameTime() { return frameTime; }
     float frameDelta() { return frameDelta; }
     /** Called while drawing: something still moves, draw again. Nothing is redrawn at rest. */
     void needFrame() { moreFrames = true; }
 
-    private static GlassStyle glassFrom(com.rimdroid.InstanceSettings is, float density) {
+    private static GlassStyle glassFrom(com.rimdroid.InstanceSettings is, float density, int percent) {
         return !is.isGlassControls() ? null
-                : new GlassStyle(density, is.getGlassOpacity() / 100f, is.getGlassOuter(), is.isGlassFire());
+                : new GlassStyle(density, percent / 100f, is.getGlassOuter(), is.isGlassFire());
     }
 
     /** Light haptic tick on a control press, only when the user enabled it (default off).

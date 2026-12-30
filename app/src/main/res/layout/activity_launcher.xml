@@ -10,6 +10,7 @@
     tools:context=".LauncherActivity">
 
     <FrameLayout
+        android:id="@+id/launcher_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -65,6 +66,7 @@
          the menu needs. Was 300dp (the standard drawer width, which Zomdroid also uses); widened
          to 320dp so the longer menu entries keep to one line. -->
     <LinearLayout
+        android:id="@+id/drawer_panel"
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"

@@ -12,7 +12,8 @@
     <color name="space_on_accent">#04222C</color>
     <color name="space_page">#060D1A</color>
     <color name="space_menu">#0C1828</color>
-    <color name="space_card">#94081624</color>
+    <color name="space_card">#61091A2B</color>
+    <color name="space_dialog">#E0102338</color>
     <color name="space_edge">#6BE2F7FF</color>
 
     <!-- Material 3 light scheme — cool SILVER-grey neutrals (the logo's metal ring). -->

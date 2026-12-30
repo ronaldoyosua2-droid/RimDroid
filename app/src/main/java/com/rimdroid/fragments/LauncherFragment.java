@@ -92,6 +92,28 @@ public class LauncherFragment extends Fragment {
         tvLog              = view.findViewById(R.id.tv_log);
         scrollLog          = view.findViewById(R.id.scroll_log);
 
+        if (LauncherPreferences.requireSingleton().isSpaceTheme()) {
+            scrollLog.setBackgroundResource(R.drawable.space_panel);
+            scrollLog.setTag(R.id.glass_pane, "14");
+            // Titles that would otherwise stand bare on the bright explosion.
+            View logHeader = view.findViewById(R.id.ll_log_header);
+            logHeader.setBackgroundResource(R.drawable.space_panel);
+            logHeader.setTag(R.id.glass_pane, "14");
+            logHeader.setPaddingRelative(Math.round(12 * getResources().getDisplayMetrics().density), 0, 0, 0);
+            TextView newsTitle = (TextView) ((ViewGroup) view.findViewById(R.id.ll_news)).getChildAt(0);
+            newsTitle.setShadowLayer(4 * getResources().getDisplayMetrics().density, 0, 0, 0xFF060D1A);
+            // Bare red letters are hard to read over the picture.
+            TextView notice = view.findViewById(R.id.tv_not_original);
+            int pad = Math.round(10 * getResources().getDisplayMetrics().density);
+            notice.setBackgroundResource(R.drawable.space_panel);
+            notice.setTag(R.id.glass_pane, "14");
+            notice.setPadding(pad, pad, pad, pad);
+            notice.setTextSize(13);
+            notice.setTextColor(0xFFFFB4AB);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) notice.getLayoutParams();
+            lp.setMargins(0, 0, 0, pad);
+        }
+
         rvInstances.setLayoutManager(new LinearLayoutManager(requireContext()));
         instanceAdapter = buildInstanceAdapter();
         rvInstances.setAdapter(instanceAdapter);
@@ -252,13 +274,6 @@ public class LauncherFragment extends Fragment {
         if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
         int empty = instances.isEmpty() ? View.VISIBLE : View.GONE;
         if (emptyCard != null) emptyCard.setVisibility(empty);
-        // Space theme, upright phone: leave the upper part of the screen to the picture.
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        boolean space = com.rimdroid.LauncherPreferences.requireSingleton().isSpaceTheme();
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rvInstances.getLayoutParams();
-        lp.topMargin = space && !instances.isEmpty() && dm.heightPixels > dm.widthPixels
-                ? Math.round(dm.heightPixels * .28f) : 0;
-        rvInstances.setLayoutParams(lp);
     }
 
     /** One card per instance: name + a settings (gear) button + a Launch button. */

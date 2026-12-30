@@ -568,6 +568,27 @@
                 android:max="100"
                 android:min="10" />
 
+            <LinearLayout
+                android:id="@+id/ll_glass_hiding"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_glass_hiding_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textSize="14sp" />
+
+                <SeekBar
+                    android:id="@+id/sb_glass_hiding_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="200"
+                    android:min="10" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

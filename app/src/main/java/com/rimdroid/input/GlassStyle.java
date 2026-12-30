@@ -33,6 +33,8 @@ final class GlassStyle {
     final float density;
     /** 0..1, all of the glass; a pressed control is always drawn in full. */
     final float opacity;
+    /** 0..1, how much of a dark body the glass has, for a percentage past 100. */
+    private final float body;
     final int outerFx;
     final boolean fire;
     /** False when the user turned animations off in Android: states then change at once. */
@@ -41,6 +43,7 @@ final class GlassStyle {
     private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF tmp = new RectF();
     private final Path clip = new Path();
     private final Matrix matrix = new Matrix();
@@ -52,7 +55,8 @@ final class GlassStyle {
 
     GlassStyle(float density, float opacity, int outerFx, boolean fire) {
         this.density = density;
-        this.opacity = opacity;
+        this.opacity = Math.min(1f, opacity);
+        this.body = clamp01(opacity - 1f);
         this.outerFx = outerFx;
         this.fire = fire;
         line.setStyle(Paint.Style.STROKE);
@@ -69,6 +73,12 @@ final class GlassStyle {
 
     /** The body of a control centred at (cx, cy): the clear one, and over it the pressed one. */
     void drawBody(Canvas c, float cx, float cy, float hw, float hh, float radius, float pressed, float fade) {
+        if (body > 0f && pressed < 1f) {
+            fill.setColor(0xFF0A1C30);
+            fill.setAlpha(alpha(.8f * body * fade * (1 - pressed)));
+            tmp.set(cx - hw, cy - hh, cx + hw, cy + hh);
+            c.drawRoundRect(tmp, radius, radius, fill);
+        }
         if (pressed < 1f) drawCentered(c, body(hw, hh, radius, false), cx, cy, opacity * fade);
         if (pressed > 0f) drawCentered(c, body(hw, hh, radius, true), cx, cy, pressed * fade);
     }

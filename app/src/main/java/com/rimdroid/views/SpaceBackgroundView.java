@@ -7,22 +7,32 @@ import android.graphics.BitmapFactory;
 import android.graphics.BlendMode;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RadialGradient;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 
+import com.google.android.material.card.MaterialCardView;
 import com.rimdroid.R;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
  * The background of the launcher's space theme: a damaged ship over a planet that drifts slowly past,
  * its explosion flickering, with embers and twinkling stars. On the screens other than the main one it
- * stands still and darker, so their text reads well.
+ * stands still and darker, so their text reads well. Under every card (and every view tagged
+ * {@code glass_pane}) it paints the picture out of focus with a light sheen: frosted glass, without a
+ * real blur, so it costs little and works on every Android version.
  */
 public class SpaceBackgroundView extends View {
     private static final int PAGE = 0xFF060D1A, STARS = 60, EMBERS = 14;
@@ -38,9 +48,26 @@ public class SpaceBackgroundView extends View {
     private final float density = getResources().getDisplayMetrics().density;
     private boolean calm;
 
+    private final Bitmap frosted;
+    private final Paint sheen = new Paint();
+    private final Matrix sheenAt = new Matrix();
+    private final Path pane = new Path();
+    private final int[] here = new int[2], there = new int[2];
+    private final Rect seen = new Rect();
+    private final List<View> panes = new ArrayList<>();
+    private final ViewTreeObserver.OnGlobalLayoutListener onLayout = () -> {
+        panes.clear();
+        if (getParent() instanceof ViewGroup) collectPanes((ViewGroup) getParent());
+        invalidate();
+    };
+    private final ViewTreeObserver.OnScrollChangedListener onScroll = this::invalidate;
+
     public SpaceBackgroundView(Context context, AttributeSet attrs) {
         super(context, attrs);
         picture = BitmapFactory.decodeResource(getResources(), R.drawable.space_bg);
+        frosted = blur(Bitmap.createScaledBitmap(picture, 168, 94, true));
+        sheen.setShader(new LinearGradient(0, 0, 1, 1, new int[]{0x47BEE4F6, 0x0ABEE4F6, 0x0ABEE4F6, 0x33AADEF5},
+                new float[]{0, .38f, .72f, 1}, Shader.TileMode.CLAMP));
         fire.setShader(new RadialGradient(0, 0, 1, new int[]{0xC0FFD682, 0x4DFF7828, 0x00FF7828},
                 new float[]{0, .38f, 1}, Shader.TileMode.CLAMP));
         fire.setBlendMode(BlendMode.PLUS);
@@ -56,6 +83,48 @@ public class SpaceBackgroundView extends View {
             er[i] = 1 + rnd.nextFloat() * 1.4f; ep[i] = rnd.nextFloat();
         }
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** A soft copy of a small picture: a box blur over rows and columns, three times. */
+    private static Bitmap blur(Bitmap small) {
+        int w = small.getWidth(), h = small.getHeight(), r = 3;
+        int[] a = new int[w * h], b = new int[w * h];
+        small.getPixels(a, 0, w, 0, 0, w, h);
+        for (int pass = 0; pass < 6; pass++) {
+            boolean rows = pass % 2 == 0;
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+                int red = 0, green = 0, blue = 0;
+                for (int d = -r; d <= r; d++) {
+                    int p = rows ? a[y * w + Math.max(0, Math.min(w - 1, x + d))] : a[Math.max(0, Math.min(h - 1, y + d)) * w + x];
+                    red += p >> 16 & 255; green += p >> 8 & 255; blue += p & 255;
+                }
+                int n = 2 * r + 1;
+                b[y * w + x] = 0xFF000000 | red / n << 16 | green / n << 8 | blue / n;
+            }
+            int[] t = a; a = b; b = t;
+        }
+        return Bitmap.createBitmap(a, w, h, Bitmap.Config.ARGB_8888);
+    }
+
+    private void collectPanes(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View v = group.getChildAt(i);
+            if (v instanceof MaterialCardView || v.getTag(R.id.glass_pane) != null) panes.add(v);
+            else if (v instanceof ViewGroup) collectPanes((ViewGroup) v);
+        }
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnGlobalLayoutListener(onLayout);
+        getViewTreeObserver().addOnScrollChangedListener(onScroll);
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnGlobalLayoutListener(onLayout);
+        getViewTreeObserver().removeOnScrollChangedListener(onScroll);
+        panes.clear();
+        super.onDetachedFromWindow();
     }
 
     /** Still and dark (true), or moving (false). */
@@ -87,19 +156,12 @@ public class SpaceBackgroundView extends View {
         // From the ship's middle to its explosion and back, a minute for both ways.
         float room = w - pw, from = Math.max(room, w / 2 - pw * .82f), to = Math.min(0, w / 2 - pw * .45f);
         float x = from + (to - from) * (motion ? wave(now, 60000, 0) : .5f);
-        c.save();
-        c.translate(x, 0);
-        c.drawBitmap(picture, null, dst, paint);
         float fx = pw * FIRE_X, fy = dst.top + ph * FIRE_Y;
         // Three waves out of step: a flicker that does not look like a loop.
         float heat = motion ? .5f * wave(now, 1700, 0) + .3f * wave(now, 730, .3f) + .2f * wave(now, 390, .7f) : .4f;
         c.save();
-        c.translate(fx, fy);
-        float r = ph * (.21f + .04f * heat);
-        c.scale(r, r);
-        fire.setAlpha((int) (60 + 150 * heat));
-        c.drawRect(-1, -1, 1, 1, fire);
-        c.restore();
+        c.translate(x, 0);
+        drawPicture(c, picture, fx, fy, heat);
         if (motion) for (int i = 0; i < EMBERS; i++) {
             float t = (now % 4000 / 4000f + ep[i]) % 1;
             ember.setAlpha((int) (255 * Math.min(1, t * 12) * (1 - t)));
@@ -113,8 +175,48 @@ public class SpaceBackgroundView extends View {
             c.drawCircle(sx[i] * w, sy[i] * h, sr[i] * density, stars);
         }
         if (calm) c.drawColor(0xB0060D1A);
+        drawPanes(c, x, fx, fy, heat);
         // The motion is slow: 30 frames a second look the same and cost half.
         if (motion) postInvalidateDelayed(33);
+    }
+
+    private void drawPicture(Canvas c, Bitmap b, float fx, float fy, float heat) {
+        c.drawBitmap(b, null, dst, paint);
+        c.save();
+        c.translate(fx, fy);
+        float r = dst.height() * (.21f + .04f * heat);
+        c.scale(r, r);
+        fire.setAlpha((int) (60 + 150 * heat));
+        c.drawRect(-1, -1, 1, 1, fire);
+        c.restore();
+    }
+
+    private void drawPanes(Canvas c, float x, float fx, float fy, float heat) {
+        getLocationInWindow(here);
+        for (View v : panes) {
+            if (!v.isShown() || !v.getGlobalVisibleRect(seen)) continue;
+            v.getLocationInWindow(there);
+            float l = there[0] - here[0], t = there[1] - here[1], w = v.getWidth(), h = v.getHeight();
+            Object tag = v.getTag(R.id.glass_pane);
+            float r = tag != null ? Float.parseFloat(tag.toString()) * density : ((MaterialCardView) v).getRadius();
+            pane.rewind();
+            pane.addRoundRect(l, t, l + w, t + h, r, r, Path.Direction.CW);
+            c.save();
+            c.clipRect(seen.left - here[0], seen.top - here[1], seen.right - here[0], seen.bottom - here[1]);
+            c.clipPath(pane);
+            c.drawColor(PAGE);
+            c.save();
+            c.translate(x, 0);
+            drawPicture(c, frosted, fx, fy, heat);
+            c.restore();
+            c.drawRect(0, dst.top + dst.height() * .62f, getWidth(), getHeight(), fade);
+            if (calm) c.drawColor(0x66060D1A);
+            sheenAt.setScale(w, h);   // light from the upper left
+            sheenAt.postTranslate(l, t);
+            sheen.getShader().setLocalMatrix(sheenAt);
+            c.drawRect(l, t, l + w, t + h, sheen);
+            c.restore();
+        }
     }
 
     @Override protected void onWindowVisibilityChanged(int visibility) {
