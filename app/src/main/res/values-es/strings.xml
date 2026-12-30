@@ -63,6 +63,8 @@
     <string name="reverse_landscape_hint">Voltea el juego al modo horizontal opuesto; sigue fijo, sin rotación libre. Actívalo si tu control o soporte sostiene el teléfono al revés.</string>
     <string name="compat_mode_label">Modo de compatibilidad</string>
     <string name="compat_mode_hint">Actívalo si el juego no inicia (pantalla negra o se queda en la carga). Es un poco más lento, pero ayuda a que arranque en algunos dispositivos.</string>
+    <string name="auto_hide_label">Ocultar botones sin usar</string>
+    <string name="auto_hide_hint">Los botones en pantalla desaparecen tras 5 segundos sin uso. Los controles del cursor, la cámara y los clics se quedan. Toca donde estaba un botón para que vuelvan todos.</string>
     <string name="haptic_label">Vibrar al pulsar un botón</string>
     <string name="hud_label">En pantalla durante el juego</string>
     <string name="hud_off">No</string>

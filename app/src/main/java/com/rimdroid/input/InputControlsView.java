@@ -81,6 +81,21 @@ public class InputControlsView extends View {
     /** Light haptic tick on button press, when the user enabled it (per-instance, default off). */
     private boolean hapticEnabled = false;
 
+    // ---- auto-hide (per-instance, default off) ----
+    // Buttons nobody touched for AUTO_HIDE_MS disappear completely, so they do not cover the game; the
+    // cursor, camera and mouse-button controls stay (ControlElement.canAutoHide). A tap where a hidden
+    // one was only brings them all back: it presses nothing and does not reach the game.
+    static final long AUTO_HIDE_MS = 5000;
+    private boolean autoHideEnabled = false;
+    private boolean autoHidden = false;
+    private int revealPointerId = -1;   // the finger that brought the buttons back, until it lifts
+    private final Runnable autoHide = () -> {
+        for (ControlElement el : elements)
+            if (el.canAutoHide() && el.isTouched()) { wakeAutoHide(); return; }   // still in use
+        autoHidden = true;
+        invalidate();
+    };
+
     public InputControlsView(Context c, float renderScale) {
         this(c, renderScale, null);
     }
@@ -96,10 +111,13 @@ public class InputControlsView extends View {
         loadFromPrefsOrDefault();
         // Haptic preference: per-instance with a global fallback (matches drag-pan etc.).
         if (instanceName != null) {
-            hapticEnabled = new com.rimdroid.InstanceSettings(instanceName).isHapticFeedback();
+            com.rimdroid.InstanceSettings is = new com.rimdroid.InstanceSettings(instanceName);
+            hapticEnabled = is.isHapticFeedback();
+            autoHideEnabled = is.isAutoHideControls();
         } else {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             hapticEnabled = lp != null && lp.isHapticFeedback();
+            autoHideEnabled = lp != null && lp.isAutoHideControls();
         }
     }
 
@@ -136,10 +154,44 @@ public class InputControlsView extends View {
         }
     }
 
+    void setAutoHideEnabled(boolean enabled) {
+        autoHideEnabled = enabled;
+        wakeAutoHide();
+    }
+
+    /** Show the auto-hidden buttons and start counting again. */
+    private void wakeAutoHide() {
+        ui.removeCallbacks(autoHide);
+        if (autoHidden) { autoHidden = false; invalidate(); }
+        if (autoHideEnabled && !editMode && isAttachedToWindow() && getWindowVisibility() == VISIBLE)
+            ui.postDelayed(autoHide, AUTO_HIDE_MS);
+    }
+
+    /** Hidden by the timer now. With everything hidden by hand ("V") the V button stays, as ever. */
+    private boolean isAutoHidden(ControlElement el) {
+        return autoHidden && !editMode && !controlsHidden && el.canAutoHide() && !el.isLatched();
+    }
+
+    private boolean isOverAutoHidden(float x, float y) {
+        for (ControlElement el : elements) if (isAutoHidden(el) && el.isPointOver(x, y)) return true;
+        return false;
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        wakeAutoHide();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        ui.removeCallbacks(autoHide);
+        super.onDetachedFromWindow();
+    }
+
     /** Flip the hide-all-controls state (bound to the default "V" button). */
     public void toggleControlsHidden() {
         controlsHidden = !controlsHidden;
         resetAll();          // release any held inputs from buttons we're about to hide
+        wakeAutoHide();
         invalidate();
     }
 
@@ -149,6 +201,7 @@ public class InputControlsView extends View {
         if (controlsHidden == hidden) return;
         controlsHidden = hidden;
         resetAll();
+        wakeAutoHide();
         invalidate();
     }
 
@@ -294,18 +347,40 @@ public class InputControlsView extends View {
         // "first, precise tap on the mouse-stick just pans the screen; the second tap works" bug.
         if (a == MotionEvent.ACTION_DOWN) {
             for (ControlElement el : elements) el.clearStalePointer();
+            revealPointerId = -1;
         }
         boolean consumed = false;
+        if (revealPointerId >= 0) {
+            // The finger that brought the buttons back does nothing else until it lifts.
+            int pid = e.getPointerId(e.getActionIndex());
+            if (a == MotionEvent.ACTION_CANCEL) revealPointerId = -1;
+            else if ((a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) && pid == revealPointerId) {
+                revealPointerId = -1;
+                return true;
+            } else if (a == MotionEvent.ACTION_MOVE && e.getPointerCount() == 1) return true;
+        }
         // Broadcast; on DOWN the first element to claim the pointer wins. A full-screen touchpad
         // claims everywhere, so on a DOWN it is offered the touch only after every other control.
         for (int pass = 0; pass < 2 && !(down && consumed); pass++) {
+            // Before a full-screen touchpad, after every visible control.
+            if (down && pass == 1 && isOverAutoHidden(e.getX(e.getActionIndex()), e.getY(e.getActionIndex()))) {
+                revealPointerId = e.getPointerId(e.getActionIndex());
+                maybeHaptic();
+                wakeAutoHide();
+                return true;
+            }
             for (ControlElement el : elements) {
                 boolean wide = el instanceof TouchpadElement && ((TouchpadElement) el).catchesWholeScreen();
                 if (down ? (wide != (pass == 1)) : pass == 1) continue;
                 // While hidden, only the toggle button reacts — everything else is non-interactive
                 // so taps pass through to the game (pan/zoom) instead of hitting invisible buttons.
                 if (controlsHidden && !isControlsToggle(el)) continue;
-                if (el.handleTouch(e)) { consumed = true; if (down) break; }
+                if (isAutoHidden(el)) continue;
+                if (el.handleTouch(e)) {
+                    consumed = true;
+                    if (el.canAutoHide()) wakeAutoHide();   // in use: count from here
+                    if (down) break;
+                }
             }
         }
         return consumed; // false -> Activity gets it (pinch-zoom / direct tap)
@@ -321,6 +396,7 @@ public class InputControlsView extends View {
         for (ControlElement el : elements) {
             // In play mode, when hidden, draw only the toggle button. The editor always shows all.
             if (!editMode && controlsHidden && !isControlsToggle(el)) continue;
+            if (isAutoHidden(el)) continue;
             el.draw(c);
         }
         if (!editMode && curX >= 0 && cursorVisible) drawCursor(c);
@@ -407,6 +483,7 @@ public class InputControlsView extends View {
     @Override protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
         if (visibility != VISIBLE) endInGameEdit();   // leaving the game keeps what was moved
+        wakeAutoHide();   // back in the game: visible first; away: stops the timer
     }
 
     public void setEditMode(boolean edit, EditorListener listener) {
@@ -414,6 +491,7 @@ public class InputControlsView extends View {
         this.editorListener = listener;
         if (edit) resetAll();
         else { selected = null; dragging = null; }
+        wakeAutoHide();
         invalidate();
     }
 

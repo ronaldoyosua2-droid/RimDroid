@@ -170,6 +170,19 @@ public class ButtonElement extends ControlElement {
         }
     }
 
+    @Override public boolean canAutoHide() {
+        if (binding.kind == Binding.Kind.MOUSE) return false;
+        switch (binding) {
+            case KEY_W: case KEY_A: case KEY_S: case KEY_D:
+            case KEY_UP: case KEY_DOWN: case KEY_LEFT: case KEY_RIGHT:
+                return false;   // the camera, as separate buttons
+            default:
+                return true;
+        }
+    }
+    @Override public boolean isTouched() { return pointerId >= 0; }
+    @Override public boolean isLatched() { return isToggle && toggledOn; }
+
     @Override public ControlElementDescription describe() {
         ControlElementDescription d = new ControlElementDescription();
         d.type = "BUTTON";

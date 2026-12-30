@@ -39,7 +39,7 @@ android {
         applicationId "com.rimdroid.clone"   // installs beside the original RimDroid
         minSdk = 30
         targetSdk = 35
-        versionCode 54
+        versionCode 55
         versionName "1.0.0"
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 30 has
         // native multidex, but the build still needs this flag to split the dex.

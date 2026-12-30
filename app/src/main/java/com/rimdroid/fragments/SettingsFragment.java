@@ -172,6 +172,9 @@ public class SettingsFragment extends Fragment {
         });
         swHaptic.setChecked(inst.isHapticFeedback());
         swHaptic.setOnCheckedChangeListener((btn, checked) -> inst.setHapticFeedback(checked));
+        Switch swAutoHide = view.findViewById(R.id.sw_auto_hide);
+        swAutoHide.setChecked(inst.isAutoHideControls());
+        swAutoHide.setOnCheckedChangeListener((btn, checked) -> inst.setAutoHideControls(checked));
         // In-game overlay — GLOBAL: off / classic FPS counter / full performance bar (ported from
         // ValDroid). Shows the true presented frame rate; the bar adds what it is up against.
         // Takes effect next game launch.

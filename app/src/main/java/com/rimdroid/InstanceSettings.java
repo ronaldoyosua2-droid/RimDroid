@@ -232,6 +232,15 @@ public class InstanceSettings {
         real.edit().putBoolean(pfx + "haptic", v).apply();
     }
 
+    // --- Auto-hide: on-screen buttons unused for 5 s disappear until tapped. Default OFF. ---
+    public boolean isAutoHideControls() {
+        return real.getBoolean(pfx + "auto_hide_controls", global.isAutoHideControls());
+    }
+
+    public void setAutoHideControls(boolean v) {
+        real.edit().putBoolean(pfx + "auto_hide_controls", v).apply();
+    }
+
     // --- Compatibility mode: box64 dynarec tuning that dodges the deep "won't launch past the loading
     // dots / black screen" bug on affected devices (Adreno 610/725, weak-Vulkan Mali). Discovered via a
     // tester: sets BOX64_DYNAREC_WEAKBARRIER=2 + BOX64_DYNAREC_X87DOUBLE=1 in GameLauncher (reshapes the

@@ -65,6 +65,8 @@
     <string name="reverse_landscape_hint">Inverte o jogo para o outro modo paisagem; continua fixo, sem rotação livre. Ative se o seu controle ou suporte segura o celular de cabeça para baixo.</string>
     <string name="compat_mode_label">Modo de compatibilidade</string>
     <string name="compat_mode_hint">Ative se o jogo não iniciar (tela preta ou travado no carregamento). Fica um pouco mais lento, mas ajuda a abrir em alguns aparelhos.</string>
+    <string name="auto_hide_label">Ocultar botões sem uso</string>
+    <string name="auto_hide_hint">Os botões na tela somem após 5 segundos sem uso. Os controles do cursor, da câmera e dos cliques ficam. Toque onde havia um botão para trazer todos de volta.</string>
     <string name="haptic_label">Vibrar ao tocar um botão</string>
     <string name="hud_label">Na tela durante o jogo</string>
     <string name="hud_off">Desligado</string>

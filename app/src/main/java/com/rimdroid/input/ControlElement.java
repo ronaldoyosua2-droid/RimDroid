@@ -68,6 +68,15 @@ public abstract class ControlElement {
      * Default = reset(); ButtonElement overrides it to PRESERVE intentional toggle latches.
      */
     public void clearStalePointer() { reset(); }
+
+    // --- auto-hide (InputControlsView): which elements go away while unused ---
+    /** False for the controls that aim and move (cursor, camera, mouse buttons): they always stay. */
+    public boolean canAutoHide() { return false; }
+    /** A finger is on it now: nothing hides meanwhile. */
+    public boolean isTouched() { return false; }
+    /** Latched on without a finger (a toggle button): it stays visible, to show what is held. */
+    public boolean isLatched() { return false; }
+
     public abstract ControlElementDescription describe();
     /** Short human label for the editor "selected: ..." line. */
     public abstract String editorLabel();

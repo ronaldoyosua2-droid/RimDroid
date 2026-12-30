@@ -330,6 +330,11 @@ public class LauncherPreferences {
         return prefs.getString("env_vars", null);
     }
 
+    /** Auto-hide of unused on-screen buttons (global default; per-instance override). Default OFF. */
+    public boolean isAutoHideControls() {
+        return prefs.getBoolean("auto_hide_controls", false);
+    }
+
     // --- Haptic feedback (global default; per-instance override in InstanceSettings). Default OFF. ---
 
     public boolean isHapticFeedback() {

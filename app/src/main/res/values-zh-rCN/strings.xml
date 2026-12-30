@@ -61,6 +61,8 @@
     <string name="reverse_landscape_hint">把游戏翻转到相反的横屏方向。</string>
     <string name="compat_mode_label">兼容模式</string>
     <string name="compat_mode_hint">游戏无法启动（黑屏 / 卡在加载）时打开。会稍慢一些，但能让某些设备正常启动。</string>
+    <string name="auto_hide_label">自动隐藏未使用的按钮</string>
+    <string name="auto_hide_hint">屏幕按钮在 5 秒未使用后消失，光标、镜头和鼠标点击控件保留。点按按钮原来的位置即可全部恢复。</string>
     <string name="haptic_label">按下按钮时震动</string>
     <string name="hud_label">游戏内显示</string>
     <string name="hud_off">关闭</string>

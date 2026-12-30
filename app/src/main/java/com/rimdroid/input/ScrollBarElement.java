@@ -86,6 +86,9 @@ public class ScrollBarElement extends ControlElement {
 
     @Override public void reset() { pointerId = -1; }
 
+    @Override public boolean canAutoHide() { return true; }
+    @Override public boolean isTouched() { return pointerId >= 0; }
+
     @Override public void draw(Canvas c) {
         updateRect();
         float r = rect.width() / 2f;

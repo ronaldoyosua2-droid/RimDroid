@@ -521,6 +521,20 @@
             android:text="@string/gamepad_swap_sticks" />
 
         <Switch
+            android:id="@+id/sw_auto_hide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="14sp"
+            android:text="@string/auto_hide_label" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:text="@string/auto_hide_hint" />
+
+        <Switch
             android:id="@+id/sw_haptic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

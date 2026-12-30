@@ -67,6 +67,8 @@
     <string name="texcache_progress">%1$d / %2$d</string>
     <string name="texcache_skip">Пропустить</string>
     <string name="texcache_game_assets">Текстуры игры…</string>
+    <string name="auto_hide_label">Скрывать неиспользуемые кнопки</string>
+    <string name="auto_hide_hint">Экранные кнопки исчезают через 5 секунд без нажатий. Управление курсором, камерой и клики мыши остаются. Коснитесь места, где была кнопка, чтобы вернуть все.</string>
     <string name="haptic_label">Вибрация при нажатии кнопок</string>
     <string name="hud_label">Показ в игре</string>
     <string name="hud_off">Выкл</string>

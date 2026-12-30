@@ -68,6 +68,8 @@
     <string name="texcache_progress">%1$d / %2$d</string>
     <string name="texcache_skip">Skip</string>
     <string name="texcache_game_assets">Game textures…</string>
+    <string name="auto_hide_label">Auto-hide unused buttons</string>
+    <string name="auto_hide_hint">On-screen buttons disappear after 5 seconds without use. The cursor, camera and mouse-click controls stay. Tap where a button was to bring them all back.</string>
     <string name="haptic_label">Vibrate on button press</string>
     <string name="hud_label">In-game display</string>
     <string name="hud_off">Off</string>
