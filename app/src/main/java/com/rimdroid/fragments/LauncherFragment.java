@@ -185,13 +185,17 @@ public class LauncherFragment extends Fragment {
         String current = com.rimdroid.BuildConfig.VERSION_NAME;
         if (current.equals(lp.getReleaseNotesShownFor())) return;
         lp.setReleaseNotesShownFor(current);
+        showReleaseNotes(requireContext());
+    }
 
+    /** The "What's new" window; also opened by hand from the version dialog (LauncherActivity). */
+    public static void showReleaseNotes(android.content.Context context) {
         // getText, not getString: the text carries <b>/<i> markup.
-        android.text.SpannableString text = new android.text.SpannableString(getText(R.string.release_notes_body));
+        android.text.SpannableString text = new android.text.SpannableString(context.getText(R.string.release_notes_body));
         android.text.util.Linkify.addLinks(text, android.text.util.Linkify.WEB_URLS);
         androidx.appcompat.app.AlertDialog dialog =
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(getString(R.string.release_notes_title, current))
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                        .setTitle(context.getString(R.string.release_notes_title, com.rimdroid.BuildConfig.VERSION_NAME))
                         .setMessage(text)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();

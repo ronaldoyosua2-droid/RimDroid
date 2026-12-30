@@ -552,6 +552,8 @@ public class LauncherActivity extends AppCompatActivity {
         MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
                 .setTitle("App version")
                 .setMessage(msg)
+                .setNeutralButton(R.string.release_notes_open, (d, w) ->
+                        com.rimdroid.fragments.LauncherFragment.showReleaseNotes(this))
                 .setNegativeButton("Close", null);
         if (latest == null || !upToDate) {
             b.setPositiveButton("Open GitHub", (d, w) -> openUrl(getString(R.string.url_github_releases)));

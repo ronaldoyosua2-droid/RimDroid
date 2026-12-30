@@ -338,8 +338,6 @@
     <string name="vk_compat_on">开启</string>
     <string name="vk_compat_off">关闭</string>
     <string name="vk_compat_hint">如果画面卡在 Logo 或菜单界面，但游戏本身仍在运行，请开启此项。画面效果完全相同，只是 Unity 构建每一帧的方式不同。下次启动时生效。</string>
-    <string name="release_notes_title">v%1$s 更新内容</string>
-    <string name="release_notes_body"><b>– RimDroid 1.0：结束测试版</b>\nRimWorld 1.6 和 1.7 都可以游玩，支持模组。\n\n<b>– RimWorld 1.7.5041</b>\n修复了菜单背景变黑、图片缺失以及地图上的彩色斑点。更新后首次启动 1.7 可能比平时更久。\n\n<b>– 键盘自动弹出（1.7）</b>\n点文本框即可输入。可在“设置”→“自动弹出键盘”中关闭。感谢 Wishing-Qi！\n\n<b>– 更聪明的模组排序</b>\n模组页面 → 排序：前置库优先，遵守依赖和“在…之后加载”规则。长按排序按钮按字母排序。感谢 MushussuBabylon！\n\n<b>– 缩小模组中的大图片</b>\n模组页面上的按钮：模组占用的空间更少，首次启动更快。\n\n<b>– Steam：登录一次，时长照算</b>\n下载游戏或同步云存档时勾选“记住 Steam 登录”。侧边菜单 → Steam 账号 → “在 Steam 上统计游戏时间”：游玩期间计入你的时长。\n\n<b>– 1.7 支持 Combat Extended</b>\n它的所有补丁都能加载。\n\n<i>更新前请备份存档：底部栏 → 导入 → 存档 → 导出。</i></string>
     <string name="nav_mods">模组</string>
     <string name="mods_active">已启用（%1$d）— 按加载顺序排序</string>
     <string name="mods_inactive">未启用（%1$d）</string>

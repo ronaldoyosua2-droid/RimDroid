@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Indonesian: only the What's new window; the rest of the app falls back to English. -->
+<resources>
+    <string name="release_notes_title">What\'s new di RimDroid Clone %1$s</string>
+    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Auto-hide</b>\nTombol di layar hilang setelah 5 detik tidak dipakai. Kontrol kursor, kamera, dan klik mouse tetap tampil. Ketuk bekas tombol untuk memunculkan semuanya lagi. Nyalakan di Settings → Controls → Auto-hide unused buttons.\n\n<b>• What\'s new</b>\nJendela ini muncul sekali setiap selesai update. Untuk membacanya lagi: menu samping → ikon GitHub → What\'s new.\n\n<b>• Nomor test</b>\nVersi aplikasi sekarang menampilkan nomor test yang terpasang.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
+</resources>
