@@ -91,6 +91,7 @@ public class NativeGameOverlay extends FrameLayout
 
         InputSink.setBackend(this);
         controls = new InputControlsView(context, 1f, instanceName);   // the player fills the screen
+        controls.setBuildMode(() -> (com.rimdroid.game.NativeInput.placingMode() & 3) != 0);
         addView(controls, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         keyboardCatcher = new KeyboardCatcher(context);
         addView(keyboardCatcher, new LayoutParams(1, 1));   // 1 px, invisible
