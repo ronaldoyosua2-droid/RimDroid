@@ -39,7 +39,7 @@ android {
         applicationId "com.rimdroid.clone"   // installs beside the original RimDroid
         minSdk = 30
         targetSdk = 35
-        versionCode 53
+        versionCode 54
         versionName "1.0.0"
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 30 has
         // native multidex, but the build still needs this flag to split the dex.
@@ -83,6 +83,13 @@ android {
         debug {
             jniDebuggable true
         }
+    }
+
+    // Keep the APK under GitHub's 100 MB file limit, so testers can download it from the fork: compressed
+    // dex, and none of Bouncy Castle's post-quantum tables (nothing here uses those algorithms).
+    packaging {
+        dex { useLegacyPackaging true }
+        resources { excludes += "org/bouncycastle/pqc/**" }
     }
 
     compileOptions {
