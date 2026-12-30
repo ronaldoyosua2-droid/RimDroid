@@ -75,11 +75,9 @@ public class WorkshopFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_workshop, container, false);
     }
 
-    @SuppressLint("SetJavaScriptEnabled") // Steam's Workshop is a script-driven page
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(v, savedInstanceState);
-        web = v.findViewById(R.id.wv_workshop);
         progress = v.findViewById(R.id.pb_workshop);
         tvItem = v.findViewById(R.id.tv_workshop_item);
         btnQueue = v.findViewById(R.id.btn_workshop_queue);
@@ -87,10 +85,49 @@ public class WorkshopFragment extends Fragment {
         offline = v.findViewById(R.id.ll_workshop_offline);
         v.findViewById(R.id.btn_workshop_retry).setOnClickListener(x -> {
             offline.setVisibility(View.GONE);
+            if (web == null) return;
             String url = web.getUrl();
             if (url == null || url.startsWith("data:") || url.startsWith("about:")) web.loadUrl(START_URL);
             else web.reload();
         });
+
+        android.content.SharedPreferences prefs = requireContext()
+                .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+        v.findViewById(R.id.btn_workshop_text_smaller).setOnClickListener(x -> zoomText(prefs, -10));
+        v.findViewById(R.id.btn_workshop_text_larger).setOnClickListener(x -> zoomText(prefs, +10));
+        btnQueue.setOnClickListener(x -> toggleCurrent());
+        btnDownload.setOnClickListener(x -> confirmDownload());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() {
+                        if (web != null && web.canGoBack()) {
+                            web.goBack();
+                        } else {
+                            setEnabled(false);
+                            requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                        }
+                    }
+                });
+
+        String saved = savedInstanceState != null ? savedInstanceState.getString(STATE_URL) : null;
+        startUrl = saved != null && saved.startsWith("https://") ? saved : START_URL;
+        updateBar();
+        // Starting the browser holds the screen up for a moment: after the page has faded in.
+        v.postDelayed(openBrowser, 260);
+    }
+
+    private String startUrl = START_URL;
+    private final Runnable openBrowser = this::openBrowser;
+
+    @SuppressLint("SetJavaScriptEnabled") // Steam's Workshop is a script-driven page
+    private void openBrowser() {
+        View v = getView();
+        if (v == null || web != null) return;
+        web = new WebView(requireContext());
+        web.setId(R.id.wv_workshop);
+        ((ViewGroup) v.findViewById(R.id.fl_workshop)).addView(web, 0, new ViewGroup.LayoutParams(-1, -1));
+        android.content.SharedPreferences prefs = requireContext()
+                .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
 
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -149,32 +186,11 @@ public class WorkshopFragment extends Fragment {
         });
 
         // Text size: Steam's layout is made for a desktop, so it starts smaller and is remembered.
-        android.content.SharedPreferences prefs = requireContext()
-                .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
         ws.setTextZoom(prefs.getInt(KEY_TEXT_ZOOM, DEFAULT_TEXT_ZOOM));
-        v.findViewById(R.id.btn_workshop_text_smaller).setOnClickListener(x -> zoomText(prefs, -10));
-        v.findViewById(R.id.btn_workshop_text_larger).setOnClickListener(x -> zoomText(prefs, +10));
 
         // The ↓ buttons on every card call back into this bridge (see assets/workshop/queue-buttons.js).
         web.addJavascriptInterface(new Bridge(), "RimDroidWorkshop");
-
-        btnQueue.setOnClickListener(x -> toggleCurrent());
-        btnDownload.setOnClickListener(x -> confirmDownload());
-        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
-                new OnBackPressedCallback(true) {
-                    @Override public void handleOnBackPressed() {
-                        if (web != null && web.canGoBack()) {
-                            web.goBack();
-                        } else {
-                            setEnabled(false);
-                            requireActivity().getOnBackPressedDispatcher().onBackPressed();
-                        }
-                    }
-                });
-
-        String saved = savedInstanceState != null ? savedInstanceState.getString(STATE_URL) : null;
-        web.loadUrl(saved != null && saved.startsWith("https://") ? saved : START_URL);
-        updateBar();
+        web.loadUrl(startUrl);
     }
 
     @Override
@@ -184,11 +200,14 @@ public class WorkshopFragment extends Fragment {
         // Steam pages that grew past the binder limit (715-853 KB) -> TransactionTooLargeException
         // and a crash each time the app went to the background on this screen (2026-11-14).
         if (web != null && web.getUrl() != null) outState.putString(STATE_URL, web.getUrl());
+        else if (web == null) outState.putString(STATE_URL, startUrl);
     }
 
     @Override
     public void onDestroyView() {
+        if (getView() != null) getView().removeCallbacks(openBrowser);
         if (web != null) {
+            startUrl = web.getUrl() != null ? web.getUrl() : startUrl;   // for a state saved after this
             web.stopLoading();
             web.destroy();
             web = null;

@@ -271,9 +271,34 @@ public class LauncherFragment extends Fragment {
         instances.clear();
         instances.addAll(GameInstanceManager.requireSingleton().getInstances());
         if (instanceAdapter != null) instanceAdapter.notifyDataSetChanged();
-        if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
+        placeInstances();
+        // Not needed at once, and slow enough to be felt while the page opens.
+        if (getView() != null) getView().postDelayed(() -> {
+            if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
+        }, 700);
         int empty = instances.isEmpty() ? View.VISIBLE : View.GONE;
         if (emptyCard != null) emptyCard.setVisibility(empty);
+    }
+
+    /**
+     * The play button stays put while the log and the news scroll. Not with a long list or a low screen
+     * (landscape), where there would be no room left to scroll in: there the cards scroll along.
+     */
+    private void placeInstances() {
+        View root = getView();
+        if (root == null) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        ViewGroup scrolling = root.findViewById(R.id.ll_scrolling);
+        ViewGroup home = instances.size() <= 2 && dm.heightPixels > dm.widthPixels ? root.findViewById(R.id.fl_pinned) : scrolling;
+        ViewGroup now = (ViewGroup) rvInstances.getParent();
+        if (now == home) return;
+        now.removeView(rvInstances);
+        ViewGroup.MarginLayoutParams lp = home == scrolling
+                ? new android.widget.LinearLayout.LayoutParams(-1, -2) : new android.widget.FrameLayout.LayoutParams(-1, -2);
+        if (home == scrolling) {
+            lp.bottomMargin = Math.round(8 * dm.density);
+            home.addView(rvInstances, home.indexOfChild(emptyCard), lp);
+        } else home.addView(rvInstances, lp);
     }
 
     /** One card per instance: name + a settings (gear) button + a Launch button. */

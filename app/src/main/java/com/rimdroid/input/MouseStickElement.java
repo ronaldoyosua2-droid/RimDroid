@@ -110,6 +110,11 @@ public class MouseStickElement extends ControlElement {
     private final GlassStyle.Fire fire = new GlassStyle.Fire();
     private float heat, glow, outer;
 
+    @Override void prepareGlass(GlassStyle g, java.util.List<Runnable> work) {
+        float r = knobR(), unit = dp(1) * scale;
+        work.add(() -> { g.prepareBody(r, r, r); g.preparePad(r, unit); });
+    }
+
     private void drawGlass(Canvas c, GlassStyle g) {
         float cx = centerX(), cy = centerY(), unit = dp(1) * scale;
         float kx = cx + knobX, ky = cy + knobY;

@@ -10,6 +10,7 @@ import android.view.View;
 
 /** Two arcs turning slowly around the play button of the space theme, and a ring that runs out of it. */
 public class OrbitView extends View {
+    private final Runnable tick = this::invalidate;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public OrbitView(Context context, AttributeSet attrs) {
@@ -40,7 +41,12 @@ public class OrbitView extends View {
             paint.setAlpha((int) (200 * (1 - t)));
             c.drawCircle(cx, cy, (33 + 7 * (1 - (1 - t) * (1 - t))) * unit, paint);
         }
-        // About 30 frames a second is plenty for this; views off the screen are not drawn at all.
-        postInvalidateDelayed(33);
+        SpaceBackgroundView.nextTick(this, tick);
+    }
+
+    @Override public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        if (visible) invalidate();
+        else removeCallbacks(tick);
     }
 }

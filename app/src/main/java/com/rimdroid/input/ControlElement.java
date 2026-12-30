@@ -50,6 +50,9 @@ public abstract class ControlElement {
     public void  setHighlighted(boolean h) { highlighted = h; }
 
     // --- the glass theme (GlassStyle): showing and hiding is a fade, run by InputControlsView ---
+    /** Adds what the glass theme will need at the first touch; run on a worker thread, so only sizes read here. */
+    void prepareGlass(GlassStyle g, java.util.List<Runnable> work) {}
+
     /** 1 = fully shown, 0 = gone; multiplies everything the element draws in the glass theme. */
     float shown = 1f;
     private float shownFrom = 1f, shownTo = 1f;

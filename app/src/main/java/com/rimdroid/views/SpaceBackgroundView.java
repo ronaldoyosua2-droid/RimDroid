@@ -18,6 +18,7 @@ import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 
 import com.google.android.material.card.MaterialCardView;
@@ -46,7 +47,14 @@ public class SpaceBackgroundView extends View {
     private final float[] sx = new float[STARS], sy = new float[STARS], sr = new float[STARS], sp = new float[STARS];
     private final float[] ex = new float[EMBERS], ey = new float[EMBERS], er = new float[EMBERS], ep = new float[EMBERS];
     private final float density = getResources().getDisplayMetrics().density;
-    private boolean calm;
+    /** 0 moving and bright .. 1 still and dark; {@link #calmTo} is where it is going. */
+    private float calm, calmTo;
+    /** The scene's own time: it slows down with calm and stops, so nothing jumps when it goes on. */
+    private float clock;
+    private long lastDraw;
+    private final Runnable tick = this::invalidate;
+    /** How long the way between the two takes. */
+    private static final float CALM_MS = 320f;
 
     private final Bitmap frosted;
     private final Paint sheen = new Paint();
@@ -83,6 +91,19 @@ public class SpaceBackgroundView extends View {
             er[i] = 1 + rnd.nextFloat() * 1.4f; ep[i] = rnd.nextFloat();
         }
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** What a view shows now, small and out of focus; stretched back to its size it looks like frosted glass. */
+    public static Bitmap softCopy(View v) {
+        float k = 1f / 10;
+        Bitmap small = Bitmap.createBitmap(Math.max(1, Math.round(v.getWidth() * k)),
+                Math.max(1, Math.round(v.getHeight() * k)), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(small);
+        c.drawColor(PAGE);
+        c.scale(k, k);
+        try { v.draw(c); }
+        catch (RuntimeException e) { android.util.Log.w("RimDroid", "no copy of the screen: " + e); }   // a hardware picture
+        return blur(small);
     }
 
     /** A soft copy of a small picture: a box blur over rows and columns, three times. */
@@ -129,9 +150,16 @@ public class SpaceBackgroundView extends View {
 
     /** Still and dark (true), or moving (false). */
     public void setCalm(boolean calm) {
-        if (this.calm == calm) return;
-        this.calm = calm;
+        if (calmTo == (calm ? 1 : 0)) return;
+        calmTo = calm ? 1 : 0;
+        if (!isLaidOut() || !ValueAnimator.areAnimatorsEnabled()) this.calm = calmTo;
         invalidate();
+    }
+
+    /** For slow motions: about 30 frames a second, on the same screen refreshes for every view that asks. */
+    static void nextTick(View v, Runnable draw) {
+        v.removeCallbacks(draw);   // one at a time, or each extra redraw would add another for good
+        v.postOnAnimationDelayed(draw, 33 - SystemClock.uptimeMillis() % 33);
     }
 
     @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
@@ -148,36 +176,45 @@ public class SpaceBackgroundView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        boolean motion = !calm && ValueAnimator.areAnimatorsEnabled();
-        long now = motion ? SystemClock.uptimeMillis() : 0;
+        boolean motion = ValueAnimator.areAnimatorsEnabled();
+        long time = SystemClock.uptimeMillis();
+        float passed = lastDraw == 0 ? 0 : Math.min(50, time - lastDraw);
+        lastDraw = calm == 1 && calmTo == 1 ? 0 : time;
+        if (motion) {
+            if (calm != calmTo)
+                calm = calmTo > calm ? Math.min(1, calm + passed / CALM_MS) : Math.max(0, calm - passed / CALM_MS);
+            clock += passed * (1 - calm);
+        }
+        long now = (long) clock;
         float w = getWidth(), h = getHeight(), pw = dst.width(), ph = dst.height();
         c.drawColor(PAGE);
 
         // From the ship's middle to its explosion and back, a minute for both ways.
         float room = w - pw, from = Math.max(room, w / 2 - pw * .82f), to = Math.min(0, w / 2 - pw * .45f);
-        float x = from + (to - from) * (motion ? wave(now, 60000, 0) : .5f);
+        float x = from + (to - from) * wave(now, 60000, 0);
         float fx = pw * FIRE_X, fy = dst.top + ph * FIRE_Y;
         // Three waves out of step: a flicker that does not look like a loop.
-        float heat = motion ? .5f * wave(now, 1700, 0) + .3f * wave(now, 730, .3f) + .2f * wave(now, 390, .7f) : .4f;
+        float heat = .5f * wave(now, 1700, 0) + .3f * wave(now, 730, .3f) + .2f * wave(now, 390, .7f);
         c.save();
         c.translate(x, 0);
         drawPicture(c, picture, fx, fy, heat);
-        if (motion) for (int i = 0; i < EMBERS; i++) {
+        if (motion && calm < 1) for (int i = 0; i < EMBERS; i++) {
             float t = (now % 4000 / 4000f + ep[i]) % 1;
-            ember.setAlpha((int) (255 * Math.min(1, t * 12) * (1 - t)));
+            ember.setAlpha((int) (255 * Math.min(1, t * 12) * (1 - t) * (1 - calm)));
             c.drawCircle(fx + ex[i] * pw * t, fy + ey[i] * ph * t, er[i] * density, ember);
         }
         c.restore();
         c.drawRect(0, dst.top + ph * .62f, w, h, fade);
 
         for (int i = 0; i < STARS; i++) {
-            stars.setAlpha((int) (40 + 170 * (motion ? wave(now, 7000, sp[i]) : sp[i])));
+            stars.setAlpha((int) (40 + 170 * wave(now, 7000, sp[i])));
             c.drawCircle(sx[i] * w, sy[i] * h, sr[i] * density, stars);
         }
-        if (calm) c.drawColor(0xB0060D1A);
+        if (calm > 0) c.drawColor((int) (0xB0 * calm) << 24 | 0x060D1A);
         drawPanes(c, x, fx, fy, heat);
-        // The motion is slow: 30 frames a second look the same and cost half.
-        if (motion) postInvalidateDelayed(33);
+        if (!motion) return;
+        if (calm != calmTo) postInvalidateOnAnimation();
+        else if (calm == 0) nextTick(this, tick);
     }
 
     private void drawPicture(Canvas c, Bitmap b, float fx, float fy, float heat) {
@@ -195,6 +232,11 @@ public class SpaceBackgroundView extends View {
         getLocationInWindow(here);
         for (View v : panes) {
             if (!v.isShown() || !v.getGlobalVisibleRect(seen)) continue;
+            float a = v.getAlpha();   // fades with its page (LauncherActivity.openTab)
+            for (ViewParent p = v.getParent(); p instanceof View && p != getParent(); p = p.getParent())
+                a *= ((View) p).getAlpha();
+            int alpha = Math.round(255 * a);
+            if (alpha == 0) continue;
             v.getLocationInWindow(there);
             float l = there[0] - here[0], t = there[1] - here[1], w = v.getWidth(), h = v.getHeight();
             Object tag = v.getTag(R.id.glass_pane);
@@ -204,13 +246,26 @@ public class SpaceBackgroundView extends View {
             c.save();
             c.clipRect(seen.left - here[0], seen.top - here[1], seen.right - here[0], seen.bottom - here[1]);
             c.clipPath(pane);
-            c.drawColor(PAGE);
-            c.save();
-            c.translate(x, 0);
-            drawPicture(c, frosted, fx, fy, heat);
-            c.restore();
-            c.drawRect(0, dst.top + dst.height() * .62f, getWidth(), getHeight(), fade);
-            if (calm) c.drawColor(0x66060D1A);
+            // Only the layers that show here: the picture ends before the lower part of the screen.
+            float fadeTop = dst.top + dst.height() * .62f;
+            if (t + h > dst.bottom) c.drawColor(PAGE & 0xFFFFFF | alpha << 24);
+            if (t < dst.bottom) {
+                c.save();
+                c.translate(x, 0);
+                paint.setAlpha(alpha);
+                float reach = dst.height() * .25f;
+                if (t > fy + reach || t + h < fy - reach) c.drawBitmap(frosted, null, dst, paint);
+                else drawPicture(c, frosted, fx, fy, heat * a);
+                paint.setAlpha(255);
+                c.restore();
+            }
+            if (t + h > fadeTop && t < dst.bottom) {
+                fade.setAlpha(alpha);
+                c.drawRect(0, fadeTop, getWidth(), getHeight(), fade);
+                fade.setAlpha(255);
+            }
+            if (calm > 0) c.drawColor((int) (0x66 * calm * a) << 24 | 0x060D1A);
+            sheen.setAlpha(alpha);
             sheenAt.setScale(w, h);   // light from the upper left
             sheenAt.postTranslate(l, t);
             sheen.getShader().setLocalMatrix(sheenAt);
@@ -219,8 +274,10 @@ public class SpaceBackgroundView extends View {
         }
     }
 
-    @Override protected void onWindowVisibilityChanged(int visibility) {
-        super.onWindowVisibilityChanged(visibility);
-        if (visibility == VISIBLE) invalidate();
+    @Override public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        lastDraw = 0;
+        if (visible) invalidate();
+        else removeCallbacks(tick);
     }
 }

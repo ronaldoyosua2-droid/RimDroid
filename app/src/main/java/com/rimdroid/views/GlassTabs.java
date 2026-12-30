@@ -19,6 +19,8 @@ public final class GlassTabs extends Drawable {
     private final Drawable sheet;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
+    /** Short, as the new page is built only after it: built during the slide, it made the slide stutter. */
+    public static final int SLIDE_MS = 280;
     private float left = -1, width;
     private int current;
     private ValueAnimator slide;
@@ -36,18 +38,35 @@ public final class GlassTabs extends Drawable {
     }
 
     /** The tab with this id is the current one now; ids that are no tab are ignored. */
-    public void select(int id) {
-        if (nav.getMenu().findItem(id) == null || id == current) return;
+    public void select(int id) { slide(id, null); }
+
+    /** Slides to this tab, then runs {@code then}: at once where nothing moves. A newer slide drops it. */
+    public void slide(int id, Runnable then) {
+        if (nav.getMenu().findItem(id) == null || id == current) {
+            if (then != null) then.run();
+            return;
+        }
         current = id;
         View tab = nav.findViewById(id);
         if (slide != null) slide.cancel();
-        if (left < 0 || tab == null || !nav.isShown() || !ValueAnimator.areAnimatorsEnabled()) { place(); return; }
+        if (left < 0 || tab == null || !nav.isShown() || !ValueAnimator.areAnimatorsEnabled()) {
+            place();
+            if (then != null) then.run();
+            return;
+        }
         float from = left, to = x(tab);
-        slide = ValueAnimator.ofFloat(0, 1).setDuration(450);
-        slide.setInterpolator(new PathInterpolator(.3f, 1.35f, .5f, 1f));
+        slide = ValueAnimator.ofFloat(0, 1).setDuration(SLIDE_MS);
+        slide.setInterpolator(new PathInterpolator(.3f, 1.25f, .5f, 1f));
         slide.addUpdateListener(a -> { left = from + (to - from) * (float) a.getAnimatedValue(); invalidateSelf(); });
         slide.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator a) { slide = null; place(); }
+            private boolean dropped;
+            @Override public void onAnimationCancel(android.animation.Animator a) { dropped = true; }
+            @Override public void onAnimationEnd(android.animation.Animator a) {
+                if (dropped) return;
+                slide = null;
+                place();
+                if (then != null) then.run();
+            }
         });
         slide.start();
     }

@@ -1,5 +1,6 @@
 package com.rimdroid;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -135,12 +136,13 @@ public class LauncherActivity extends AppCompatActivity {
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
         NavigationUI.setupWithNavController(binding.launcherNv, navController);
         NavigationUI.setupWithNavController(binding.bottomNav, navController);
+        if (space) binding.bottomNav.setOnItemSelectedListener(item -> { openTab(item.getItemId()); return true; });
         // The bottom bar only on its own screens (as in Zomdroid): elsewhere it would eat height.
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;
             if (tabs != null) tabs.select(dest.getId());
-            if (spaceBackground != null) spaceBackground.setCalm(dest.getId() != R.id.launcher_fragment);
+            if (spaceBackground != null && pendingTab == 0) spaceBackground.setCalm(dest.getId() != R.id.launcher_fragment);
             if ((binding.bottomNav.getVisibility() == View.VISIBLE) != main) {
                 binding.bottomNav.setVisibility(main ? View.VISIBLE : View.GONE);
                 binding.appbarLayout.requestApplyInsets();   // move the bottom inset to the bar or back
@@ -221,8 +223,6 @@ public class LauncherActivity extends AppCompatActivity {
 
         // The side menu is see-through; the screen under it goes out of focus as it slides in.
         binding.drawerPanel.setBackgroundResource(R.drawable.space_drawer);
-        // Without that blur (Android 11) the two texts would run into each other: nearly solid there.
-        if (android.os.Build.VERSION.SDK_INT < 31) binding.drawerPanel.setBackgroundColor(0xF20C1828);
         binding.drawerLayout.setScrimColor(0x59000814);
         binding.drawerLayout.addDrawerListener(new androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
             @Override public void onDrawerSlide(@NonNull View drawer, float offset) { blurContent(offset); }
@@ -230,15 +230,71 @@ public class LauncherActivity extends AppCompatActivity {
         binding.drawerLayout.post(() -> blurContent(binding.drawerLayout.isOpen() ? 1 : 0));   // open after a rotation
     }
 
-    private int blurStep;
+    /** The tab whose page opens when the highlight has arrived, 0 for none. */
+    private int pendingTab;
 
+    /**
+     * Space theme: the highlight slides while the old page fades out and the background dims; only then is
+     * the new page built, and faded in. Building it during the slide dropped the slide's frames.
+     */
+    private void openTab(int id) {
+        if (pendingTab == 0 && id == currentDestinationId()) return;
+        pendingTab = id;
+        View page = findViewById(R.id.nav_host_fragment);
+        spaceBackground.setCalm(id != R.id.launcher_fragment);
+        fadePage(page, 0, 160);
+        tabs.slide(id, () -> {
+            pendingTab = 0;
+            page.animate().cancel();
+            page.setAlpha(ValueAnimator.areAnimatorsEnabled() ? 0 : 1);
+            if (id != currentDestinationId()) {
+                // As NavigationUI does it, without its page animation: the fade is ours.
+                navController.navigate(id, null, new androidx.navigation.NavOptions.Builder()
+                        .setLaunchSingleTop(true).setRestoreState(true)
+                        .setPopUpTo(R.id.launcher_fragment, false, true).build());
+            }
+            // Refused (the app was just left): the tab and the background go back to what is shown.
+            int shown = currentDestinationId();
+            if (shown != id) {
+                MenuItem item = binding.bottomNav.getMenu().findItem(shown);
+                if (item != null) item.setChecked(true);
+                tabs.select(shown);
+                spaceBackground.setCalm(shown != R.id.launcher_fragment);
+            }
+            page.post(() -> { if (pendingTab == 0) fadePage(page, 1, 200); });   // once it is laid out
+        });
+    }
+
+    private void fadePage(View page, float to, int ms) {
+        // The glass under the cards belongs to the background, which has to follow.
+        page.animate().alpha(to).setDuration(ms).withLayer().setUpdateListener(a -> spaceBackground.invalidate()).start();
+    }
+
+    private android.widget.ImageView softCopy;
+
+    /**
+     * Fades in a soft, still copy of the screen under the side menu. One picture made when the menu starts
+     * to move: blurring the live screen again for every frame of the slide was slow, and needs Android 12.
+     */
     private void blurContent(float amount) {
-        int step = Math.round(amount * 10);
-        if (step == blurStep || android.os.Build.VERSION.SDK_INT < 31) return;
-        blurStep = step;
-        float r = step * 2.2f * getResources().getDisplayMetrics().density;
-        binding.launcherContent.setRenderEffect(step == 0 ? null : android.graphics.RenderEffect.createBlurEffect(
-                r, r, android.graphics.Shader.TileMode.CLAMP));
+        android.widget.FrameLayout content = binding.launcherContent;
+        if (amount <= 0) {
+            if (softCopy != null) { content.removeView(softCopy); softCopy = null; }
+        } else {
+            if (softCopy == null) {
+                if (content.getWidth() == 0) return;
+                softCopy = new android.widget.ImageView(this);
+                softCopy.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+                softCopy.setImageBitmap(com.rimdroid.views.SpaceBackgroundView.softCopy(content));
+                content.addView(softCopy, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            }
+            softCopy.setAlpha(Math.min(1, amount * 1.5f));
+        }
+        // Fully covered, the screen need not be drawn (and its animations rest).
+        int live = amount * 1.5f >= 1 ? View.INVISIBLE : View.VISIBLE;
+        if (spaceBackground.getVisibility() == live) return;
+        spaceBackground.setVisibility(live);
+        binding.appbarLayout.setVisibility(live);
     }
 
     /** The icon row in the drawer header: the wiki and the external links (icons, not menu rows). */

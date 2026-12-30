@@ -83,6 +83,13 @@ final class GlassStyle {
         if (pressed > 0f) drawCentered(c, body(hw, hh, radius, true), cx, cy, pressed * fade);
     }
 
+    /** The pressed look, before it is needed. These two only fill the cache, so any thread may call them. */
+    void prepareBody(float hw, float hh, float radius) { body(hw, hh, radius, true); }
+    void preparePad(float knobR, float unit) {
+        printBitmap(knobR * PRINT, true);
+        if (outerFx != OUTER_OFF) { holo(200 * unit, true); holo(200 * unit, false); }
+    }
+
     private void drawCentered(Canvas c, Bitmap b, float cx, float cy, float a) {
         if (a <= 0f) return;
         bmp.setAlpha(alpha(a));
@@ -248,6 +255,9 @@ final class GlassStyle {
 
     // ------------------------------- fingerprint ---------------------------------
 
+    /** The print's size, in radii of the pad. */
+    private static final float PRINT = 1.35f;
+
     /** Ridges of a fingerprint in a 48 x 48 box. */
     private static Path fingerprint() {
         Path p = new Path();
@@ -302,7 +312,7 @@ final class GlassStyle {
 
     /** The fingerprint on the cursor pad; heat 0..1 lights it from the middle outwards. */
     void drawFingerprint(Canvas c, float cx, float cy, float knobR, float heat, float glow, float fade) {
-        float size = knobR * 1.35f;
+        float size = knobR * PRINT;
         drawCentered(c, printBitmap(size, false), cx, cy, opacity * fade * (1 - glow * .6f));
         if (heat <= 0f || glow <= 0f) return;
         Bitmap lit = printBitmap(size, true);
@@ -393,8 +403,8 @@ final class GlassStyle {
 
     /** Small dark-blue flames that creep out of the pad's edge in every direction. */
     static final class Fire {
-        private static final int MAX = 120;
-        private static final float PER_MS = .11f;
+        private static final int MAX = 90;
+        private static final float PER_MS = .08f;
         // Position and speed in the pad's own units (its outer ring is 47), so any size looks the same.
         private final float[] x = new float[MAX], y = new float[MAX], vx = new float[MAX], vy = new float[MAX],
                 life = new float[MAX], decay = new float[MAX], size = new float[MAX];

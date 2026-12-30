@@ -133,6 +133,11 @@ public class ButtonElement extends ControlElement {
     private boolean wasActive;
     private long rippleStart;
 
+    @Override void prepareGlass(GlassStyle g, java.util.List<Runnable> work) {
+        float hw = halfW(), hh = halfH(), radius = shape == Shape.CIRCLE ? hw : dp(10) * scale;
+        work.add(() -> g.prepareBody(hw, hh, radius));
+    }
+
     private void drawGlass(Canvas c, GlassStyle g) {
         float cx = centerX(), cy = centerY(), hw = halfW(), hh = halfH();
         float radius = shape == Shape.CIRCLE ? hw : dp(10) * scale;

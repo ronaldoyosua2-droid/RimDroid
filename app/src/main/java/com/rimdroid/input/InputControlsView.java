@@ -130,6 +130,24 @@ public class InputControlsView extends View {
     private long frameTime, lastFrame;
     private float frameDelta;
     private boolean moreFrames;
+    /** The next frame of an animation, at most 60 a second: a faster screen leaves the rest to the game. */
+    private final Runnable nextFrame = new Runnable() {
+        @Override public void run() {
+            removeCallbacks(this);
+            if (android.os.SystemClock.uptimeMillis() - frameTime < 12) postOnAnimation(this);
+            else invalidate();
+        }
+    };
+    private boolean prepared;
+
+    /** Paints the pressed looks ahead, off the main thread: at the first press it was a visible hitch. */
+    private void prepareGlass() {
+        List<Runnable> work = new java.util.ArrayList<>();
+        for (ControlElement el : elements) el.prepareGlass(glass(el), work);
+        Thread t = new Thread(() -> { for (Runnable r : work) r.run(); }, "rd-glass");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
 
     /** How the elements draw themselves: the glass theme, or null for the classic look. */
     GlassStyle glass(ControlElement el) { return el.canAutoHide() ? glassHiding : glass; }
@@ -538,7 +556,8 @@ public class InputControlsView extends View {
             c.restore();
         }
         lastFrame = moreFrames ? frameTime : 0;
-        if (moreFrames) postInvalidateOnAnimation();
+        if (moreFrames) postOnAnimation(nextFrame);
+        if (!prepared) { prepared = true; prepareGlass(); }
     }
 
     @Override protected void onDraw(Canvas c) {
