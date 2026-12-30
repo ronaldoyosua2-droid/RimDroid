@@ -49,6 +49,33 @@ public abstract class ControlElement {
     public void  setAlpha(int a) { alpha = clampInt(a, 0, 255); }
     public void  setHighlighted(boolean h) { highlighted = h; }
 
+    // --- the glass theme (GlassStyle): showing and hiding is a fade, run by InputControlsView ---
+    /** 1 = fully shown, 0 = gone; multiplies everything the element draws in the glass theme. */
+    float shown = 1f;
+    private float shownFrom = 1f, shownTo = 1f;
+    private long shownStart;
+    static final long SHOW_MS = 550, GLINT_MS = 900;
+
+    /** Moves {@link #shown} towards the target; true while it is still moving. */
+    boolean stepShown(boolean visible, boolean animate, long now, long delay) {
+        float to = visible ? 1f : 0f;
+        if (!animate) { shown = shownFrom = shownTo = to; shownStart = 0; return false; }
+        if (to != shownTo) { shownFrom = shown; shownTo = to; shownStart = now + delay; }
+        if (shown == shownTo) return false;
+        float t = (now - shownStart) / (float) SHOW_MS;
+        shown = t >= 1f ? shownTo : shownFrom + (shownTo - shownFrom) * GlassStyle.easeOut(t);
+        return shown != shownTo;
+    }
+
+    /** 0..1 while light runs over an element that has just appeared, else -1. */
+    float glint(long now) {
+        if (shownTo != 1f || shownStart == 0) return -1f;
+        float t = (now - shownStart - 150) / (float) GLINT_MS;
+        if (t >= 1f) { shownStart = 0; return -1f; }
+        view.needFrame();
+        return t < 0f ? -1f : t;
+    }
+
     /** dp -> px helper using the parent view's density. */
     protected float dp(float v) { return v * view.density(); }
 

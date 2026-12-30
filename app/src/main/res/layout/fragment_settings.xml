@@ -535,6 +535,89 @@
             android:text="@string/auto_hide_hint" />
 
         <Switch
+            android:id="@+id/sw_glass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="14sp"
+            android:text="@string/glass_label" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:text="@string/glass_hint" />
+
+        <LinearLayout
+            android:id="@+id/ll_glass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_glass_opacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/sb_glass_opacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:min="10" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="14sp"
+                android:text="@string/glass_outer_label" />
+
+            <RadioGroup
+                android:id="@+id/rg_glass_outer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rb_glass_outer_full"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:text="@string/glass_outer_full" />
+
+                <RadioButton
+                    android:id="@+id/rb_glass_outer_faint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:text="@string/glass_outer_faint" />
+
+                <RadioButton
+                    android:id="@+id/rb_glass_outer_off"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/glass_outer_off" />
+            </RadioGroup>
+
+            <Switch
+                android:id="@+id/sw_glass_fire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="14sp"
+                android:text="@string/glass_fire_label" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="@string/glass_fire_hint" />
+        </LinearLayout>
+
+        <Switch
             android:id="@+id/sw_haptic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

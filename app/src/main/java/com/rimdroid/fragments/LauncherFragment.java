@@ -252,6 +252,13 @@ public class LauncherFragment extends Fragment {
         if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
         int empty = instances.isEmpty() ? View.VISIBLE : View.GONE;
         if (emptyCard != null) emptyCard.setVisibility(empty);
+        // Space theme, upright phone: leave the upper part of the screen to the picture.
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        boolean space = com.rimdroid.LauncherPreferences.requireSingleton().isSpaceTheme();
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rvInstances.getLayoutParams();
+        lp.topMargin = space && !instances.isEmpty() && dm.heightPixels > dm.widthPixels
+                ? Math.round(dm.heightPixels * .28f) : 0;
+        rvInstances.setLayoutParams(lp);
     }
 
     /** One card per instance: name + a settings (gear) button + a Launch button. */
@@ -260,8 +267,9 @@ public class LauncherFragment extends Fragment {
             @NonNull
             @Override
             public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                View v = LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.game_instance_item, parent, false);
+                View v = LayoutInflater.from(parent.getContext()).inflate(
+                        com.rimdroid.LauncherPreferences.requireSingleton().isSpaceTheme()
+                                ? R.layout.game_instance_item_space : R.layout.game_instance_item, parent, false);
                 return new RecyclerView.ViewHolder(v) {};
             }
 

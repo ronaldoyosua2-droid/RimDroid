@@ -114,11 +114,31 @@ public class InputControlsView extends View {
             com.rimdroid.InstanceSettings is = new com.rimdroid.InstanceSettings(instanceName);
             hapticEnabled = is.isHapticFeedback();
             autoHideEnabled = is.isAutoHideControls();
+            glass = glassFrom(is, density);
         } else {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             hapticEnabled = lp != null && lp.isHapticFeedback();
             autoHideEnabled = lp != null && lp.isAutoHideControls();
         }
+    }
+
+    // ---- glass theme (GlassStyle; per-instance) ----
+    private GlassStyle glass;
+    private long frameTime, lastFrame;
+    private float frameDelta;
+    private boolean moreFrames;
+
+    /** How the elements draw themselves: the glass theme, or null for the classic look. */
+    GlassStyle glass() { return glass; }
+    /** The time of the frame being drawn, and since the one before (one frame's worth after a rest). */
+    long frameTime() { return frameTime; }
+    float frameDelta() { return frameDelta; }
+    /** Called while drawing: something still moves, draw again. Nothing is redrawn at rest. */
+    void needFrame() { moreFrames = true; }
+
+    private static GlassStyle glassFrom(com.rimdroid.InstanceSettings is, float density) {
+        return !is.isGlassControls() ? null
+                : new GlassStyle(density, is.getGlassOpacity() / 100f, is.getGlassOuter(), is.isGlassFire());
     }
 
     /** Light haptic tick on a control press, only when the user enabled it (default off).
@@ -391,14 +411,39 @@ public class InputControlsView extends View {
 
     // ============================== drawing ===================================
 
-    @Override protected void onDraw(Canvas c) {
-        if (editMode && snapToGrid) drawGrid(c);
+    private void drawClassic(Canvas c) {
         for (ControlElement el : elements) {
             // In play mode, when hidden, draw only the toggle button. The editor always shows all.
             if (!editMode && controlsHidden && !isControlsToggle(el)) continue;
             if (isAutoHidden(el)) continue;
             el.draw(c);
         }
+    }
+
+    /** As drawClassic, but what goes away fades and what comes back grows in, one after another. */
+    private void drawGlass(Canvas c) {
+        frameTime = android.os.SystemClock.uptimeMillis();
+        frameDelta = lastFrame == 0 ? 16f : Math.min(50f, Math.max(1f, frameTime - lastFrame));
+        moreFrames = false;
+        int i = 0;
+        for (ControlElement el : elements) {
+            boolean visible = editMode || !((controlsHidden && !isControlsToggle(el)) || isAutoHidden(el));
+            if (el.stepShown(visible, glass.motion && !editMode, frameTime, 22L * i++)) moreFrames = true;
+            if (el.shown <= 0f) continue;
+            if (el.shown >= 1f) { el.draw(c); continue; }
+            float k = .72f + .28f * el.shown;
+            c.save();
+            c.scale(k, k, el.centerX(), el.centerY());
+            el.draw(c);
+            c.restore();
+        }
+        lastFrame = moreFrames ? frameTime : 0;
+        if (moreFrames) postInvalidateOnAnimation();
+    }
+
+    @Override protected void onDraw(Canvas c) {
+        if (editMode && snapToGrid) drawGrid(c);
+        if (glass != null) drawGlass(c); else drawClassic(c);
         if (!editMode && curX >= 0 && cursorVisible) drawCursor(c);
         if (inGameEdit) drawEditBanner(c);
     }

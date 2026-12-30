@@ -39,6 +39,9 @@ import java.util.List;
 public class LauncherActivity extends AppCompatActivity {
 
     private ActivityLauncherBinding binding;
+    /** The sci-fi glass theme is on; its background, else null. */
+    private boolean space;
+    private com.rimdroid.views.SpaceBackgroundView spaceBackground;
     private NavController navController;
     private AppBarConfiguration appBarConfiguration;
     /** The screens of the bottom bar (menu_bottom_nav.xml); the bar is shown on these only. */
@@ -95,6 +98,11 @@ public class LauncherActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        space = LauncherPreferences.requireSingleton().isSpaceTheme();
+        if (space) {
+            setTheme(R.style.AppTheme_Space);
+            getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+        }
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) InstallerService.deleteStaleCopy(this);
@@ -109,11 +117,12 @@ public class LauncherActivity extends AppCompatActivity {
             // With the bottom bar shown, the bar itself takes the navigation-bar inset
             // (paddingBottomSystemWindowInsets) so its colour runs under the system buttons;
             // padding the whole screen too left a strip of page background between them (2026-11-14).
-            boolean barShown = binding.bottomNav.getVisibility() == View.VISIBLE;
+            boolean barShown = !space && binding.bottomNav.getVisibility() == View.VISIBLE;
             v.setPadding(v.getPaddingLeft(), insets.top, v.getPaddingRight(), barShown ? 0 : insets.bottom);
             return windowInsets;
         });
 
+        if (space) applySpaceTheme();
         setSupportActionBar(binding.appbar);
 
         // The bottom bar's screens are top level: the drawer button, not a back arrow.
@@ -129,6 +138,7 @@ public class LauncherActivity extends AppCompatActivity {
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;
+            if (spaceBackground != null) spaceBackground.setCalm(dest.getId() != R.id.launcher_fragment);
             if ((binding.bottomNav.getVisibility() == View.VISIBLE) != main) {
                 binding.bottomNav.setVisibility(main ? View.VISIBLE : View.GONE);
                 binding.appbarLayout.requestApplyInsets();   // move the bottom inset to the bar or back
@@ -190,6 +200,22 @@ public class LauncherActivity extends AppCompatActivity {
 
         wireHeaderLinks();
         maybeDailyUpdateCheck();
+    }
+
+    /** The space theme: the moving picture behind everything, and the bottom bar as a floating sheet of glass. */
+    private void applySpaceTheme() {
+        spaceBackground = (com.rimdroid.views.SpaceBackgroundView) binding.spaceBackgroundStub.inflate();
+        binding.appbarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        binding.appbar.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        com.google.android.material.bottomnavigation.BottomNavigationView nav = binding.bottomNav;
+        nav.setBackgroundResource(R.drawable.space_glass);
+        nav.setElevation(0);
+        // The screen's own padding clears the system buttons here, not the bar (see the listener above).
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> insets);
+        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) nav.getLayoutParams();
+        int m = Math.round(12 * getResources().getDisplayMetrics().density);
+        lp.setMargins(m, 0, m, m);
+        nav.setLayoutParams(lp);
     }
 
     /** The icon row in the drawer header: the wiki and the external links (icons, not menu rows). */

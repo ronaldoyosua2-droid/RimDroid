@@ -41,6 +41,38 @@ public class SettingsFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_settings, container, false);
     }
 
+    /** The glass theme of the on-screen controls; its own options show only while it is on. */
+    private void bindGlass(View view, com.rimdroid.InstanceSettings inst) {
+        Switch sw = view.findViewById(R.id.sw_glass);
+        View options = view.findViewById(R.id.ll_glass);
+        sw.setChecked(inst.isGlassControls());
+        options.setVisibility(inst.isGlassControls() ? View.VISIBLE : View.GONE);
+        sw.setOnCheckedChangeListener((btn, checked) -> {
+            inst.setGlassControls(checked);
+            options.setVisibility(checked ? View.VISIBLE : View.GONE);
+        });
+        TextView label = view.findViewById(R.id.tv_glass_opacity);
+        SeekBar bar = view.findViewById(R.id.sb_glass_opacity);
+        label.setText(getString(R.string.glass_opacity_label, inst.getGlassOpacity()));
+        bar.setProgress(inst.getGlassOpacity());
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int value, boolean fromUser) {
+                label.setText(getString(R.string.glass_opacity_label, value));
+                if (fromUser) inst.setGlassOpacity(value);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+        android.widget.RadioGroup outer = view.findViewById(R.id.rg_glass_outer);
+        int now = inst.getGlassOuter();
+        outer.check(now == 2 ? R.id.rb_glass_outer_full : now == 1 ? R.id.rb_glass_outer_faint : R.id.rb_glass_outer_off);
+        outer.setOnCheckedChangeListener((group, id) -> inst.setGlassOuter(
+                id == R.id.rb_glass_outer_full ? 2 : id == R.id.rb_glass_outer_faint ? 1 : 0));
+        Switch fire = view.findViewById(R.id.sw_glass_fire);
+        fire.setChecked(inst.isGlassFire());
+        fire.setOnCheckedChangeListener((btn, checked) -> inst.setGlassFire(checked));
+    }
+
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -175,6 +207,7 @@ public class SettingsFragment extends Fragment {
         Switch swAutoHide = view.findViewById(R.id.sw_auto_hide);
         swAutoHide.setChecked(inst.isAutoHideControls());
         swAutoHide.setOnCheckedChangeListener((btn, checked) -> inst.setAutoHideControls(checked));
+        bindGlass(view, inst);
         // In-game overlay — GLOBAL: off / classic FPS counter / full performance bar (ported from
         // ValDroid). Shows the true presented frame rate; the bar adds what it is up against.
         // Takes effect next game launch.

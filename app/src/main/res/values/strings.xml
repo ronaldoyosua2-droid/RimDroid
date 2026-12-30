@@ -69,6 +69,15 @@
     <string name="texcache_skip">Skip</string>
     <string name="texcache_game_assets">Game textures…</string>
     <string name="auto_hide_label">Auto-hide unused buttons</string>
+    <string name="glass_label">Sci-fi glass buttons</string>
+    <string name="glass_hint">On-screen buttons look like clear water and glow dark blue while pressed. The opacity set per button in the editor works only with this off. Applies at the next game launch.</string>
+    <string name="glass_opacity_label">Glass opacity: %1$d%%</string>
+    <string name="glass_outer_label">Ring around the cursor pad</string>
+    <string name="glass_outer_full">Full</string>
+    <string name="glass_outer_faint">Transparent</string>
+    <string name="glass_outer_off">Off</string>
+    <string name="glass_fire_label">Cosmic fire on the cursor pad</string>
+    <string name="glass_fire_hint">Turn this off if the game slows down while you move the cursor.</string>
     <string name="auto_hide_hint">On-screen buttons disappear after 5 seconds without use. The cursor, camera and mouse-click controls stay. Tap where a button was to bring them all back.</string>
     <string name="haptic_label">Vibrate on button press</string>
     <string name="hud_label">In-game display</string>
@@ -106,7 +115,7 @@
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in RimDroid Clone %1$s</string>
     <string name="release_notes_open">What\'s new</string>
-    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• Auto-hide</b>\nOn-screen buttons disappear after 5 seconds without use. The cursor, camera and mouse-click controls stay. Tap where a button was to bring them all back. Turn it on in Settings → Controls → Auto-hide unused buttons.\n\n<b>• What\'s new</b>\nThis window opens once after every update. To read it again: side menu → GitHub icon → What\'s new.\n\n<b>• Test number</b>\nThe version now shows which test build is installed.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
+    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• Sci-fi glass buttons</b>\nOn-screen buttons are clear like water, glow dark blue while pressed, then fade back. They also appear and disappear softly.\n\n<b>• Cursor pad</b>\nThe middle is a fingerprint. While you move the cursor it lights up slowly in dark-blue cosmic fire.\n\n<b>• Camera pad</b>\nThe middle turns into an arrow that points to W, A, S or D.\n\n<b>• Space launcher</b>\nA moving space background with glass cards. Change it in the side menu → Settings → Theme.\n\n<b>• Glass settings</b>\nGear icon on the game card → Controls: opacity, the ring around the cursor pad (full, transparent, off), and a switch for the cosmic fire. Turn the fire off if the game slows down.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">RimDroid on X</string>
     <string name="link_reddit">RimDroid on Reddit</string>
@@ -197,6 +206,7 @@
     <string name="etc2_cache_cleared">Texture cache cleared</string>
     <string name="etc2_cache_clear_failed">Could not delete the texture cache</string>
     <string name="app_settings_note">Game settings (renderer, driver, debug, render scale, controls) are per-instance — open them from a game card\'s gear icon.</string>
+    <string name="theme_space">Sci-fi glass (space)</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

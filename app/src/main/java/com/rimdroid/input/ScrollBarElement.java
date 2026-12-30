@@ -92,12 +92,30 @@ public class ScrollBarElement extends ControlElement {
     @Override public void draw(Canvas c) {
         updateRect();
         float r = rect.width() / 2f;
+        GlassStyle glass = view.glass();
+        if (glass != null) {
+            glass.drawBody(c, rect.centerX(), rect.centerY(), rect.width() / 2f, rect.height() / 2f, r,
+                    pointerId >= 0 ? 1f : 0f, shown);
+            stroke.setColor(0xFFFFFFFF);
+            stroke.setAlpha(GlassStyle.alpha(.85f * glass.opacity * shown));
+            drawGrip(c);
+            if (highlighted) {
+                stroke.setColor(0xFF33C0FF);
+                stroke.setStrokeWidth(dp(3));
+                c.drawRoundRect(rect, r, r, stroke);
+            }
+            return;
+        }
         fill.setColor(0x00FFFFFF | ((int) (alpha * (pointerId >= 0 ? 0.50f : 0.30f)) << 24));
         stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));
         stroke.setStrokeWidth(dp(2));
         if (highlighted) { stroke.setColor(0xFF33C0FF); stroke.setStrokeWidth(dp(3)); }
         c.drawRoundRect(rect, r, r, fill);
         c.drawRoundRect(rect, r, r, stroke);
+        drawGrip(c);
+    }
+
+    private void drawGrip(Canvas c) {
         // Three grip lines across the middle: it reads as something to slide.
         stroke.setStrokeWidth(dp(1.5f));
         float cx = rect.centerX(), cy = rect.centerY(), half = rect.width() * 0.28f, gap = dp(6) * scale;

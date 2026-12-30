@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Indonesian: only the What's new window; the rest of the app falls back to English. -->
+<!-- Indonesian: only the What's new window and the glass theme; the rest of the app falls back to English. -->
 <resources>
+    <string name="theme_space">Sci-fi glass (luar angkasa)</string>
+    <string name="glass_label">Tombol sci-fi glass</string>
+    <string name="glass_hint">Tombol di layar bening seperti air dan menyala biru tua saat dipencet. Opacity per tombol di editor hanya berlaku kalau tema ini dimatikan. Berlaku saat game dibuka lagi.</string>
+    <string name="glass_opacity_label">Opacity kaca: %1$d%%</string>
+    <string name="glass_outer_label">Efek luar analog mouse</string>
+    <string name="glass_outer_full">Penuh</string>
+    <string name="glass_outer_faint">Transparan</string>
+    <string name="glass_outer_off">Mati</string>
+    <string name="glass_fire_label">Api kosmik di analog mouse</string>
+    <string name="glass_fire_hint">Matikan kalau game terasa berat saat menggerakkan kursor.</string>
     <string name="release_notes_title">What\'s new di RimDroid Clone %1$s</string>
-    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Auto-hide</b>\nTombol di layar hilang setelah 5 detik tidak dipakai. Kontrol kursor, kamera, dan klik mouse tetap tampil. Ketuk bekas tombol untuk memunculkan semuanya lagi. Nyalakan di Settings → Controls → Auto-hide unused buttons.\n\n<b>• What\'s new</b>\nJendela ini muncul sekali setiap selesai update. Untuk membacanya lagi: menu samping → ikon GitHub → What\'s new.\n\n<b>• Nomor test</b>\nVersi aplikasi sekarang menampilkan nomor test yang terpasang.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
+    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Tombol sci-fi glass</b>\nTombol di layar bening seperti air, menyala biru tua saat dipencet, lalu pelan-pelan bening lagi. Muncul dan hilangnya juga halus.\n\n<b>• Analog mouse</b>\nTengahnya sidik jari. Saat kursor digerakkan, sidik jari menyala pelan dengan api kosmik biru tua.\n\n<b>• Analog WASD</b>\nTengahnya berubah jadi panah yang menunjuk ke W, A, S, atau D.\n\n<b>• Launcher luar angkasa</b>\nLatar luar angkasa yang bergerak dengan kartu kaca. Bisa diganti di menu samping → Settings → Theme.\n\n<b>• Pengaturan kaca</b>\nIkon gerigi di kartu game → Controls: opacity, efek luar analog mouse (penuh, transparan, mati), dan tombol api kosmik. Matikan apinya kalau game terasa berat.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
 </resources>

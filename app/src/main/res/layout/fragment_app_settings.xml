@@ -29,6 +29,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
             <RadioButton
+                android:id="@+id/rb_theme_space"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/theme_space" />
+            <RadioButton
                 android:id="@+id/rb_theme_system"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -248,6 +248,10 @@ public class LauncherPreferences {
                 androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
     }
 
+    /** The sci-fi glass look of the launcher; goes before the light / dark choice. Default ON in the clone. */
+    public boolean isSpaceTheme() { return prefs.getBoolean("space_theme", true); }
+    public void setSpaceTheme(boolean v) { prefs.edit().putBoolean("space_theme", v).apply(); }
+
     public void setThemeMode(int mode) {
         prefs.edit().putInt("theme_mode", mode).apply();
     }

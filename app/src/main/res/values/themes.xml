@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The launcher's cards: solid and without an outline, or see-through with a light edge in the
+         space theme. Not colorSurfaceContainerHigh: dialogs use that one too, and must stay solid. -->
+    <attr name="rdCard" format="color" />
+    <attr name="rdCardStroke" format="dimension" />
+
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Accent = RimDroid brand (brick + gold) -->
         <item name="colorPrimary">@color/rd_primary</item>
@@ -52,9 +57,43 @@
              row. Raise it back if rows start feeling cramped to tap. -->
         <item name="listPreferredItemHeightSmall">40dp</item>
 
+        <item name="rdCard">?attr/colorSurfaceContainerHigh</item>
+        <item name="rdCardStroke">0dp</item>
         <item name="materialButtonStyle">@style/AppTheme.Button</item>
         <item name="navigationViewStyle">@style/AppTheme.NavigationView</item>
         <!-- Rounded, brand-title dialogs (instance picker, confirmations) for every Material dialog. -->
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.RimDroid.Dialog</item>
+    </style>
+
+    <!-- The sci-fi glass look of the launcher (LauncherActivity only, always with the dark colours):
+         see-through cards over the space picture that SpaceBackgroundView draws. -->
+    <style name="AppTheme.Space">
+        <item name="colorPrimary">@color/space_accent</item>
+        <item name="colorOnPrimary">@color/space_on_accent</item>
+        <item name="colorPrimaryContainer">#24506A</item>
+        <item name="colorOnPrimaryContainer">@color/space_accent</item>
+        <item name="colorSecondary">#A9DDF0</item>
+        <item name="colorOnSecondary">@color/space_on_accent</item>
+        <item name="colorSecondaryContainer">#1D3F55</item>
+        <item name="colorOnSecondaryContainer">@color/space_accent</item>
+        <item name="colorTertiary">#A9C4FF</item>
+        <item name="colorOnTertiary">#0A1A48</item>
+        <item name="colorOutline">#8FB9CB</item>
+        <item name="colorOutlineVariant">#66DCF4FF</item>
+        <item name="android:colorBackground">@color/space_page</item>
+        <item name="colorOnBackground">#F2FCFF</item>
+        <item name="colorSurface">@color/space_menu</item>
+        <item name="colorOnSurface">#F2FCFF</item>
+        <item name="colorSurfaceVariant">#1B3142</item>
+        <item name="colorOnSurfaceVariant">#C6E6F0</item>
+        <item name="colorSurfaceContainerLowest">@color/space_page</item>
+        <item name="colorSurfaceContainerLow">@color/space_menu</item>
+        <item name="colorSurfaceContainer">@color/space_menu</item>
+        <item name="colorSurfaceContainerHigh">#122236</item>
+        <item name="colorSurfaceContainerHighest">#1B3142</item>
+        <item name="android:windowBackground">@color/space_page</item>
+        <item name="rdCard">@color/space_card</item>
+        <item name="rdCardStroke">1dp</item>
+        <item name="materialCardViewStyle">@style/AppTheme.Space.Card</item>
     </style>
 </resources>

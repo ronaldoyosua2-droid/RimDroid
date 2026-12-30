@@ -38,9 +38,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:cardBackgroundColor="?attr/rdCard"
             app:cardCornerRadius="12dp"
-            app:strokeWidth="0dp">
+            app:strokeWidth="?attr/rdCardStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -89,9 +89,9 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
             android:visibility="gone"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:cardBackgroundColor="?attr/rdCard"
             app:cardCornerRadius="12dp"
-            app:strokeWidth="0dp">
+            app:strokeWidth="?attr/rdCardStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
