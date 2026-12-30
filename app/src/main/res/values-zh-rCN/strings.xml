@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid</string>
+    <string name="app_name">RimDroid Clone</string>
     <string name="launch">启动</string>
     <string name="no_instances">尚未安装任何实例</string>
     <string name="choose_instance_prompt">— 选择实例 —</string>
