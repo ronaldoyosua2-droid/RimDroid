@@ -1,9 +1,9 @@
 {
-  "versionCode": 60,
-  "versionName": "1.0.0-test8",
-  "apk": "RimDroid-Clone-1.0.0-test8.apk",
-  "size": 102376479,
-  "sha256": "80c356f45c7fba1783a6c6f6f3a4c710a8005057f8d8aa4bd192c10a739c9e37",
-  "notes": "✨ NEW\n\n• Q and E while building\nWith auto-hide on, Q and E come up as soon as you place something and stay until you are done. The other buttons keep hiding.\n\n• Smoother bottom tabs\nThe highlight slides first, then the new page fades in. The background dims gradually.\n\n• The game card stays in place\nOnly the log and the news scroll.\n\n🔧 FIXED\n\n• Lighter\nLauncher background, side menu and the button effects in game.",
-  "notes_in": "✨ BARU\n\n• Q dan E saat build\nKalau auto-hide menyala, Q dan E muncul begitu kamu memilih bangunan dan tetap tampil sampai selesai. Tombol lain tetap sembunyi.\n\n• Tab bawah lebih halus\nSorotannya bergeser dulu, lalu halaman baru muncul perlahan. Latar juga meredup perlahan.\n\n• Kartu game tetap di tempat\nTombol play tidak ikut ter-scroll, yang bergerak hanya log dan berita.\n\n🔧 PERBAIKAN\n\n• Lebih ringan\nLatar launcher, menu samping, dan efek tombol di dalam game."
+  "versionCode": 61,
+  "versionName": "1.0.0-test9",
+  "apk": "RimDroid-Clone-1.0.0-test9.apk",
+  "size": 102475296,
+  "sha256": "b72bc38ad00c61560e31ac15c26804781e0c5eff7a39ab7966a0e0c948a805ac",
+  "notes": "✨ NEW\n\n• New app icon\nA square drop of water with the RimDroid logo inside, so the clone is easy to tell from the original RimDroid.",
+  "notes_in": "✨ BARU\n\n• Ikon aplikasi baru\nTetesan air berbentuk kotak dengan logo RimDroid di dalamnya, jadi mudah dibedakan dari RimDroid yang asli."
 }
