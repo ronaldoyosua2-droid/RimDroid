@@ -34,9 +34,8 @@ public class GamepadMapperActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        boolean space = LauncherPreferences.requireSingleton().isSpaceTheme();
+        boolean space = StartTheme.apply(this);
         if (space) {
-            setTheme(R.style.AppTheme_Space);
             getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
         }
         super.onCreate(savedInstanceState);

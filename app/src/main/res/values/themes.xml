@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- The launcher's cards: solid and without an outline, or see-through with a light edge in the
          space theme. Not colorSurfaceContainerHigh: dialogs use that one too, and must stay solid. -->
     <attr name="rdCard" format="color" />
@@ -107,5 +107,17 @@
         <item name="rdDialogBlur">true</item>
         <item name="materialCardViewStyle">@style/AppTheme.Space.Card</item>
         <item name="tabStyle">@style/AppTheme.Space.Tabs</item>
+    </style>
+
+    <!-- What Android shows by itself before an activity's own code runs. It reads the manifest's theme,
+         so without these the green page of AppTheme came up first. The activities then set their real
+         theme in onCreate (StartTheme); the game screens keep the black one. -->
+    <style name="AppTheme.Start">
+        <item name="android:windowBackground">@color/space_page</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/space_page</item>
+    </style>
+    <style name="AppTheme.Game">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@android:color/black</item>
     </style>
 </resources>
