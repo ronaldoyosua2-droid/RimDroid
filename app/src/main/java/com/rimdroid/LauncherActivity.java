@@ -100,9 +100,8 @@ public class LauncherActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        space = LauncherPreferences.requireSingleton().isSpaceTheme();
+        space = StartTheme.apply(this);
         if (space) {
-            setTheme(R.style.AppTheme_Space);
             getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
         }
         EdgeToEdge.enable(this);
