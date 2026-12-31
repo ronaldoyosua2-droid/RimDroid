@@ -55,6 +55,7 @@ public class ScrollBarElement extends ControlElement {
                         && (pointerId < 0 || e.findPointerIndex(pointerId) < 0)) {
                     pointerId = pid;
                     lastY = e.getY(idx);
+                    view.aimAtOpenList();
                     view.invalidate();
                     return true;
                 }

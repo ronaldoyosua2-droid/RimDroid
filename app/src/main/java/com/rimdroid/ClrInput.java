@@ -34,6 +34,10 @@ final class ClrInput implements InputSink.Backend {
             try { return (ClrActivity.placingMode() & 3) != 0; }
             catch (UnsatisfiedLinkError e) { return false; }
         });
+        controls.setOpenList(() -> {
+            try { return ClrActivity.scrollList(); }
+            catch (UnsatisfiedLinkError e) { return 0; }
+        });
         root.addView(controls, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         keyboard = new KeyboardCatcher(context);

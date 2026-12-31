@@ -116,7 +116,7 @@
          one line, because a line break inside a string resource turns into a leading space. -->
     <string name="release_notes_title">What\'s new in RimDroid Clone %1$s</string>
     <string name="release_notes_open">What\'s new</string>
-    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• New app icon</b>\nA square drop of water with the RimDroid logo inside, so the clone is easy to tell from the original RimDroid.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
+    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• Scroll bar that shows itself</b>\nThe scroll control appears while trade or another window with a long list is open, and goes away after it closes. For RimWorld 1.7, with auto-hide on and the Harmony mod active.\n\n<b>🔧 FIXED</b>\n\n<b>• No more green opening screen</b>\nThe app opens in dark space blue, and the game in black.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">RimDroid on X</string>
     <string name="link_reddit">RimDroid on Reddit</string>

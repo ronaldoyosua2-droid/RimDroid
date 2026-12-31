@@ -13,7 +13,7 @@
     <string name="glass_fire_label">Api kosmik di analog mouse</string>
     <string name="glass_fire_hint">Matikan kalau game terasa berat saat menggerakkan kursor.</string>
     <string name="release_notes_title">What\'s new di RimDroid Clone %1$s</string>
-    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Ikon aplikasi baru</b>\nTetesan air berbentuk kotak dengan logo RimDroid di dalamnya, jadi mudah dibedakan dari RimDroid yang asli.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
+    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Scroll muncul sendiri</b>\nTombol scroll muncul otomatis saat dagang atau jendela lain dengan daftar panjang terbuka, lalu hilang setelah ditutup. Untuk RimWorld 1.7, dengan auto-hide menyala dan mod Harmony aktif.\n\n<b>🔧 DIPERBAIKI</b>\n\n<b>• Layar pembuka tanpa sisa hijau</b>\nAplikasi langsung terbuka dengan biru gelap luar angkasa, dan game dengan layar hitam.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
     <string name="transfer_broken">Save berikut terpotong di dalam ZIP, jadi tidak dipasang. Ekspor ulang:\n%1$s</string>
     <string name="transfer_mod_settings">Setelan mod: %1$d file. Disesuaikan dengan nama folder mod di sini: %2$d. Modnya tidak terpasang di sini: %3$d.</string>
     <!-- Updates of the clone itself (AppUpdate). -->

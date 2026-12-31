@@ -3,6 +3,7 @@ package com.rimdroid.input;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Path;
 import android.os.Handler;
 import android.os.Looper;
@@ -236,21 +237,81 @@ public class InputControlsView extends View {
         startBuildPoll();
     }
 
+    // ---- a long list open in the game (trade, bills, a mod's window) keeps the scroll bar on screen ----
+    // In the same way: the layout's scroll bar does not hide while one is open; a layout without one is
+    // lent one. The wheel acts at the cursor, so a finger on the bar first puts it on the list.
+    private java.util.function.LongSupplier openList;
+    private long list;   // as ClrActivity.scrollList gives it, 0 for none
+
+    /** Asked on the main thread: the long list open in the game (see ClrActivity.scrollList), 0 for none. */
+    public void setOpenList(java.util.function.LongSupplier source) {
+        openList = source;
+        startBuildPoll();
+    }
+
+    private void lendMissingScrollBar() {
+        ControlElement lent = scrollBarIn(buildExtras);
+        if (scrollBarIn(elements) != null) {
+            if (lent != null) { lent.reset(); buildExtras.remove(lent); }
+            return;
+        }
+        if (lent != null || getWidth() == 0) return;
+        ControlElementDescription d = ControlElementDescription.ofType("SCROLL_BAR", .95f, .4f);
+        d.alpha = 28;
+        ScrollBarElement el = new ScrollBarElement(this, d);
+        placeBar(el);
+        el.stepShown(false, false, 0, 0);
+        buildExtras.add(el);
+    }
+
+    /** The free place nearest to the right edge, a third down. */
+    private void placeBar(ScrollBarElement el) {
+        float w = getWidth(), h = getHeight(), halfW = el.dp(26) * el.getScale(), halfH = el.dp(74) * el.getScale();
+        float bestX = -1, bestY = 0, best = Float.MAX_VALUE;
+        for (float x = w - halfW; x > w / 2; x -= halfW / 2)
+            for (float y = halfH; y <= h - halfH; y += halfW / 2) {
+                float far = (float) Math.hypot(x - w, (y - h * .4f) / 2);
+                if (far < best && fits(x, y, halfW, halfH)) { best = far; bestX = x; bestY = y; }
+            }
+        if (bestX >= 0) el.setCenterPx(bestX, bestY);
+    }
+
+    private static ControlElement scrollBarIn(List<ControlElement> in) {
+        for (ControlElement el : in) if (el instanceof ScrollBarElement) return el;
+        return null;
+    }
+
+    /** A finger is on the scroll bar: with a list open and the cursor beside it, the cursor goes onto it. */
+    void aimAtOpenList() {
+        if (list == 0 || !autoHideEnabled || editMode) return;
+        float w = gameW > 0 ? gameW : getWidth(), h = gameH > 0 ? gameH : getHeight();
+        RectF box = new RectF(listEdge(1) * w, listEdge(15) * h, listEdge(29) * w, listEdge(43) * h);
+        if (gameW > 0) box.offset(gameLeft, gameTop);
+        if (curX < 0 || !box.contains(curX, curY)) moveCursorTo(box.centerX(), box.centerY());
+    }
+
+    private float listEdge(int shift) { return ((list >> shift) & 0x3FFF) / 16383f; }
+
     private void startBuildPoll() {
         ui.removeCallbacks(buildPoll);
-        if (buildMode != null && autoHideEnabled && isAttachedToWindow() && getWindowVisibility() == VISIBLE)
+        if ((buildMode != null || openList != null) && autoHideEnabled && isAttachedToWindow() && getWindowVisibility() == VISIBLE)
             ui.postDelayed(buildPoll, BUILD_POLL_MS);
     }
 
     private void pollBuildMode() {
-        boolean now = !editMode && buildMode.getAsBoolean();
+        boolean now = !editMode && buildMode != null && buildMode.getAsBoolean();
         if (now) lendMissingRotateButtons();
-        if (now != building) { building = now; invalidate(); }
+        long open = editMode || openList == null ? 0 : openList.getAsLong();
+        if (open != 0) lendMissingScrollBar();
+        if (now != building || (open != 0) != (list != 0)) invalidate();
+        building = now;
+        list = open;
         startBuildPoll();
     }
 
     private boolean isPinned(ControlElement el) {
-        return building && (isButtonFor(el, Binding.KEY_Q) || isButtonFor(el, Binding.KEY_E));
+        return (building && (isButtonFor(el, Binding.KEY_Q) || isButtonFor(el, Binding.KEY_E)))
+                || (list != 0 && el instanceof ScrollBarElement);
     }
 
     private static boolean isButtonFor(ControlElement el, Binding b) {
@@ -302,13 +363,14 @@ public class InputControlsView extends View {
         if (bestX >= 0) el.setCenterPx(bestX, bestY);
     }
 
-    private boolean fits(float x, float y, float step) {
-        float r = step / 2;
-        if (x < r || y < r || x > getWidth() - r || y > getHeight() - r) return false;
+    private boolean fits(float x, float y, float step) { return fits(x, y, step / 2, step / 2); }
+
+    private boolean fits(float x, float y, float halfW, float halfH) {
+        if (x < halfW || y < halfH || x > getWidth() - halfW || y > getHeight() - halfH) return false;
         for (ControlElement other : inPlay()) {
             if (other instanceof TouchpadElement && ((TouchpadElement) other).catchesWholeScreen()) continue;
-            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
-                if (other.isPointOver(x + i * r, y + j * r)) return false;
+            for (int i = -1; i <= 1; i++) for (int j = -2; j <= 2; j++)
+                if (other.isPointOver(x + i * halfW, y + j * halfH / 2)) return false;
         }
         return true;
     }
@@ -652,7 +714,7 @@ public class InputControlsView extends View {
     }
 
     public void setEditMode(boolean edit, EditorListener listener) {
-        if (edit) { resetAll(); buildExtras.clear(); building = false; }
+        if (edit) { resetAll(); buildExtras.clear(); building = false; list = 0; }
         this.editMode = edit;
         this.editorListener = listener;
         if (edit) resetAll();

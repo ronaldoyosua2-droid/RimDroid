@@ -496,6 +496,7 @@ internal static class StartupHook
             }
             catch { }
             placingBound = true;
+            RimDroidScrollLists.Setup(a, Log, rd_set_scroll_list);
             Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ")");
         }
         catch (Exception e)
@@ -586,9 +587,14 @@ internal static class StartupHook
         return designatorPlaceType.IsInstanceOfType(des) ? 1 : 0;
     }
 
+    // The open list, for the scroll control that comes up by itself (ScrollLists.cs).
+    [DllImport("glfw")]
+    static extern void rd_set_scroll_list(long box);
+
     static int PollPlacing()
     {
         if (!placingBound) return 0;
+        RimDroidScrollLists.Poll();
         try
         {
             if (getCurrentMap() == null) return 0;

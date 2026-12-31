@@ -191,6 +191,13 @@ API void rd_poll_placing(void) {
     if (cb) g_placing = cb();
     poll_text_focus_now();
 }
+// The list the player has open in RimWorld 1.7 (clrhooks/ScrollLists.cs), 0 for none.
+static _Atomic int64_t g_scroll_list;
+API void rd_set_scroll_list(int64_t box) { g_scroll_list = box; }
+JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_scrollList(JNIEnv* env, jclass c) {
+    (void)env; (void)c;
+    return (jlong)g_scroll_list;
+}
 JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_placingMode(JNIEnv* env, jclass c) {
     (void)env; (void)c;
     return (jint)g_placing;

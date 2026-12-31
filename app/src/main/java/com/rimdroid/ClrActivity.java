@@ -174,6 +174,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * also bits 2-9 the map cell size in game pixels and bits 10-20 / 21-31 the cell under the pointer.
      */
     static native int placingMode();
+    /**
+     * The long list open in a window of the game (RimDroidClrHooks, ScrollLists.cs), 0 for none: bit 0 set,
+     * then left, top, right, bottom as 14 bits each, in 1/16383 of the screen.
+     */
+    static native long scrollList();
     /** Focused editable text control packed by RimDroidClrHooks: bits 0..7 focusSeq, bits 8..15 clickGen, bit 29 LMB held, bit 30 multiline. */
     static native int textFocusState();
     /** Requests RimDroidClrHooks to clear the current game text-field focus on the game thread. */
