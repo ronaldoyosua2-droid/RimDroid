@@ -44,17 +44,23 @@ public class AppSettingsFragment extends Fragment {
         RadioGroup rg = v.findViewById(R.id.rg_theme);
 
         int mode = prefs.getThemeMode();
-        if (mode == AppCompatDelegate.MODE_NIGHT_NO) rg.check(R.id.rb_theme_light);
+        if (prefs.isSpaceTheme()) rg.check(R.id.rb_theme_space);
+        else if (mode == AppCompatDelegate.MODE_NIGHT_NO) rg.check(R.id.rb_theme_light);
         else if (mode == AppCompatDelegate.MODE_NIGHT_YES) rg.check(R.id.rb_theme_dark);
         else rg.check(R.id.rb_theme_system);
 
         rg.setOnCheckedChangeListener((group, checkedId) -> {
+            boolean space = checkedId == R.id.rb_theme_space;
+            boolean restyle = space != prefs.isSpaceTheme();
+            prefs.setSpaceTheme(space);
+            if (space) { requireActivity().recreate(); return; }   // light / dark stays as it was set
             int m;
             if (checkedId == R.id.rb_theme_light) m = AppCompatDelegate.MODE_NIGHT_NO;
             else if (checkedId == R.id.rb_theme_dark) m = AppCompatDelegate.MODE_NIGHT_YES;
             else m = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
             prefs.setThemeMode(m);
             AppCompatDelegate.setDefaultNightMode(m);   // recreates the activity to apply
+            if (restyle) requireActivity().recreate();
         });
 
         // The cache serves MobileGlues under box64 only; the native engine has its own texture

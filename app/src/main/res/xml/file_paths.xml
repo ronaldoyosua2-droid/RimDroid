@@ -2,4 +2,6 @@
 <paths>
     <!-- The bug-report log zip is written under the app's cache dir and shared from there. -->
     <cache-path name="reports" path="reports/" />
+    <!-- A downloaded update, handed to Android's installer (AppUpdate). -->
+    <cache-path name="app_update" path="app_update/" />
 </paths>

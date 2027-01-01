@@ -15,15 +15,12 @@
         android:indeterminate="false"
         android:max="100" />
 
+    <!-- The WebView goes in here a moment later (WorkshopFragment.openBrowser). -->
     <FrameLayout
+        android:id="@+id/fl_workshop"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-
-        <WebView
-            android:id="@+id/wv_workshop"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
 
         <!-- Shown over the page when Steam cannot be reached, instead of WebView's own error page. -->
         <LinearLayout

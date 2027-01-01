@@ -67,6 +67,8 @@
     <string name="texcache_progress">%1$d / %2$d</string>
     <string name="texcache_skip">Пропустить</string>
     <string name="texcache_game_assets">Текстуры игры…</string>
+    <string name="auto_hide_label">Скрывать неиспользуемые кнопки</string>
+    <string name="auto_hide_hint">Экранные кнопки исчезают через 5 секунд без нажатий. Управление курсором, камерой и клики мыши остаются. Коснитесь места, где была кнопка, чтобы вернуть все.</string>
     <string name="haptic_label">Вибрация при нажатии кнопок</string>
     <string name="hud_label">Показ в игре</string>
     <string name="hud_off">Выкл</string>
@@ -332,8 +334,6 @@
     <string name="vk_compat_on">Включено</string>
     <string name="vk_compat_off">Выключено</string>
     <string name="vk_compat_hint">Включи, если картинка замирает на логотипе или в меню, а игра при этом продолжает работать. Картинка та же, Unity иначе собирает каждый кадр. Действует со следующего запуска.</string>
-    <string name="release_notes_title">Что нового в v%1$s</string>
-    <string name="release_notes_body"><b>– RimDroid 1.0: выход из беты</b>\nRimWorld 1.6 и 1.7 играются, с модами.\n\n<b>– RimWorld 1.7.5041</b>\nИсправлены чёрный фон меню, пропавшие картинки и цветные точки на карте. Первый запуск 1.7 после обновления может быть дольше обычного.\n\n<b>– Клавиатура открывается сама (1.7)</b>\nКоснитесь текстового поля и печатайте. Отключается в Настройках → «Открывать клавиатуру автоматически». Спасибо Wishing-Qi!\n\n<b>– Умная сортировка модов</b>\nЭкран модов → Сортировать: сначала библиотеки, зависимости и правила «загружать после» соблюдаются. Удерживайте кнопку — сортировка по алфавиту. Спасибо MushussuBabylon!\n\n<b>– Уменьшение больших картинок модов</b>\nКнопка на экране модов: моды займут меньше места, а первый запуск станет быстрее.\n\n<b>– Steam: вход один раз, часы идут</b>\nОтметьте «Запомнить вход в Steam» при скачивании игры или синхронизации облачных сохранений. Боковое меню → Аккаунт Steam → «Засчитывать время игры в Steam»: часы считаются, пока вы играете.\n\n<b>– Combat Extended на 1.7</b>\nВсе его патчи загружаются.\n\n<i>Перед обновлением сделайте копию сохранений: нижняя панель → Импорт → Сохранения → Экспорт.</i></string>
     <string name="nav_mods">Моды</string>
     <string name="mods_active">Включённые (%1$d) — в порядке загрузки</string>
     <string name="mods_inactive">Выключенные (%1$d)</string>
@@ -569,4 +569,20 @@
     <string name="mods_install_busy">Моды ещё устанавливаются. Запустите игру, когда установка закончится.</string>
     <string name="mods_kept_old">Не обновлены: новая версия не для RimWorld %1$s. Рабочая версия осталась:%2$s</string>
     <string name="mods_other_version">Не для RimWorld %1$s, игра может не запуститься с этим модом:%2$s</string>
+    <string name="transfer_broken">Эти сохранения в архиве обрезаны и пропущены. Экспортируйте их снова:\n%1$s</string>
+    <string name="transfer_mod_settings">Настройки модов: файлов %1$d. Подобрано к переименованной папке: %2$d. Мод здесь не установлен: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">Вышла версия RimDroid Clone %1$s</string>
+    <string name="clone_update_message">У вас %1$s. Размер загрузки: %2$d МБ. Игра, моды и сохранения останутся.</string>
+    <string name="clone_update_go">Обновить</string>
+    <string name="clone_update_checking">Проверка обновлений…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">У вас последняя версия.</string>
+    <string name="clone_update_check_failed">Не удалось проверить обновления: %1$s</string>
+    <string name="clone_update_downloading">Загрузка: %1$d%% (%2$d из %3$d МБ)\nНе закрывайте RimDroid Clone.</string>
+    <string name="clone_update_failed">Не удалось обновить: %1$s</string>
+    <string name="clone_update_retry">Повторить</string>
+    <string name="clone_update_game_running">Обновление готово. Сначала сохраните и закройте игру, затем нажмите «Обновить».</string>
+    <string name="clone_update_permission">Обновление готово. Один раз нужно разрешение: включите «Разрешить из этого источника» для RimDroid Clone и вернитесь сюда.</string>
+    <string name="clone_update_open_settings">Открыть настройки</string>
 </resources>

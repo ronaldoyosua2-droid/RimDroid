@@ -1,5 +1,6 @@
 package com.rimdroid;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -39,6 +40,10 @@ import java.util.List;
 public class LauncherActivity extends AppCompatActivity {
 
     private ActivityLauncherBinding binding;
+    /** The sci-fi glass theme is on; its background, else null. */
+    private boolean space;
+    private com.rimdroid.views.SpaceBackgroundView spaceBackground;
+    private com.rimdroid.views.GlassTabs tabs;
     private NavController navController;
     private AppBarConfiguration appBarConfiguration;
     /** The screens of the bottom bar (menu_bottom_nav.xml); the bar is shown on these only. */
@@ -95,6 +100,10 @@ public class LauncherActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        space = StartTheme.apply(this);
+        if (space) {
+            getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+        }
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) InstallerService.deleteStaleCopy(this);
@@ -109,11 +118,12 @@ public class LauncherActivity extends AppCompatActivity {
             // With the bottom bar shown, the bar itself takes the navigation-bar inset
             // (paddingBottomSystemWindowInsets) so its colour runs under the system buttons;
             // padding the whole screen too left a strip of page background between them (2026-11-14).
-            boolean barShown = binding.bottomNav.getVisibility() == View.VISIBLE;
+            boolean barShown = !space && binding.bottomNav.getVisibility() == View.VISIBLE;
             v.setPadding(v.getPaddingLeft(), insets.top, v.getPaddingRight(), barShown ? 0 : insets.bottom);
             return windowInsets;
         });
 
+        if (space) applySpaceTheme();
         setSupportActionBar(binding.appbar);
 
         // The bottom bar's screens are top level: the drawer button, not a back arrow.
@@ -125,10 +135,13 @@ public class LauncherActivity extends AppCompatActivity {
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
         NavigationUI.setupWithNavController(binding.launcherNv, navController);
         NavigationUI.setupWithNavController(binding.bottomNav, navController);
+        if (space) binding.bottomNav.setOnItemSelectedListener(item -> { openTab(item.getItemId()); return true; });
         // The bottom bar only on its own screens (as in Zomdroid): elsewhere it would eat height.
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;
+            if (tabs != null) tabs.select(dest.getId());
+            if (spaceBackground != null && pendingTab == 0) spaceBackground.setCalm(dest.getId() != R.id.launcher_fragment);
             if ((binding.bottomNav.getVisibility() == View.VISIBLE) != main) {
                 binding.bottomNav.setVisibility(main ? View.VISIBLE : View.GONE);
                 binding.appbarLayout.requestApplyInsets();   // move the bottom inset to the bar or back
@@ -190,6 +203,97 @@ public class LauncherActivity extends AppCompatActivity {
 
         wireHeaderLinks();
         maybeDailyUpdateCheck();
+    }
+
+    /** The space theme: the moving picture behind everything, and the bottom bar as a floating sheet of glass. */
+    private void applySpaceTheme() {
+        spaceBackground = (com.rimdroid.views.SpaceBackgroundView) binding.spaceBackgroundStub.inflate();
+        binding.appbarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        binding.appbar.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        com.google.android.material.bottomnavigation.BottomNavigationView nav = binding.bottomNav;
+        tabs = new com.rimdroid.views.GlassTabs(nav);
+        nav.setElevation(0);
+        // The screen's own padding clears the system buttons here, not the bar (see the listener above).
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> insets);
+        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) nav.getLayoutParams();
+        int m = Math.round(12 * getResources().getDisplayMetrics().density);
+        lp.setMargins(m, 0, m, m);
+        nav.setLayoutParams(lp);
+
+        // The side menu is see-through; the screen under it goes out of focus as it slides in.
+        binding.drawerPanel.setBackgroundResource(R.drawable.space_drawer);
+        binding.drawerLayout.setScrimColor(0x59000814);
+        binding.drawerLayout.addDrawerListener(new androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
+            @Override public void onDrawerSlide(@NonNull View drawer, float offset) { blurContent(offset); }
+        });
+        binding.drawerLayout.post(() -> blurContent(binding.drawerLayout.isOpen() ? 1 : 0));   // open after a rotation
+    }
+
+    /** The tab whose page opens when the highlight has arrived, 0 for none. */
+    private int pendingTab;
+
+    /**
+     * Space theme: the highlight slides while the old page fades out and the background dims; only then is
+     * the new page built, and faded in. Building it during the slide dropped the slide's frames.
+     */
+    private void openTab(int id) {
+        if (pendingTab == 0 && id == currentDestinationId()) return;
+        pendingTab = id;
+        View page = findViewById(R.id.nav_host_fragment);
+        spaceBackground.setCalm(id != R.id.launcher_fragment);
+        fadePage(page, 0, 160);
+        tabs.slide(id, () -> {
+            pendingTab = 0;
+            page.animate().cancel();
+            page.setAlpha(ValueAnimator.areAnimatorsEnabled() ? 0 : 1);
+            if (id != currentDestinationId()) {
+                // As NavigationUI does it, without its page animation: the fade is ours.
+                navController.navigate(id, null, new androidx.navigation.NavOptions.Builder()
+                        .setLaunchSingleTop(true).setRestoreState(true)
+                        .setPopUpTo(R.id.launcher_fragment, false, true).build());
+            }
+            // Refused (the app was just left): the tab and the background go back to what is shown.
+            int shown = currentDestinationId();
+            if (shown != id) {
+                MenuItem item = binding.bottomNav.getMenu().findItem(shown);
+                if (item != null) item.setChecked(true);
+                tabs.select(shown);
+                spaceBackground.setCalm(shown != R.id.launcher_fragment);
+            }
+            page.post(() -> { if (pendingTab == 0) fadePage(page, 1, 200); });   // once it is laid out
+        });
+    }
+
+    private void fadePage(View page, float to, int ms) {
+        // The glass under the cards belongs to the background, which has to follow.
+        page.animate().alpha(to).setDuration(ms).withLayer().setUpdateListener(a -> spaceBackground.invalidate()).start();
+    }
+
+    private android.widget.ImageView softCopy;
+
+    /**
+     * Fades in a soft, still copy of the screen under the side menu. One picture made when the menu starts
+     * to move: blurring the live screen again for every frame of the slide was slow, and needs Android 12.
+     */
+    private void blurContent(float amount) {
+        android.widget.FrameLayout content = binding.launcherContent;
+        if (amount <= 0) {
+            if (softCopy != null) { content.removeView(softCopy); softCopy = null; }
+        } else {
+            if (softCopy == null) {
+                if (content.getWidth() == 0) return;
+                softCopy = new android.widget.ImageView(this);
+                softCopy.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+                softCopy.setImageBitmap(com.rimdroid.views.SpaceBackgroundView.softCopy(content));
+                content.addView(softCopy, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            }
+            softCopy.setAlpha(Math.min(1, amount * 1.5f));
+        }
+        // Fully covered, the screen need not be drawn (and its animations rest).
+        int live = amount * 1.5f >= 1 ? View.INVISIBLE : View.VISIBLE;
+        if (spaceBackground.getVisibility() == live) return;
+        spaceBackground.setVisibility(live);
+        binding.appbarLayout.setVisibility(live);
     }
 
     /** The icon row in the drawer header: the wiki and the external links (icons, not menu rows). */
@@ -262,6 +366,7 @@ public class LauncherActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        AppUpdate.onResume(this);
         inFront = this;
         // Downloaded mods that waited for the game to close or for us to come back. A moment later:
         // a home screen shortcut brings us up only to start the game.
@@ -407,156 +512,18 @@ public class LauncherActivity extends AppCompatActivity {
                 .show();
     }
 
-    // ---- Update check (installed vs latest GitHub release) ---------------------
+    // ---- Updates of the clone itself (AppUpdate) ---------------------
 
-    /** Fetch the latest GitHub release tag and compare it to the installed version. */
-    private void checkForUpdates() {
-        final String installed = installedVersion();
-        toast("Checking for updates…");
-        new Thread(() -> {
-            String[] res = fetchLatestTag();   // {tag, error}
-            final String fLatest = res[0], fErr = res[1];
-            if (fLatest != null) {
-                LauncherPreferences lp = LauncherPreferences.getSingleton();
-                if (lp != null) lp.setLatestSeenTag(fLatest);   // keep the badge state in sync
-            }
-            ui.post(() -> { showUpdateDialog(installed, fLatest, fErr); refreshUpdateBadge(); });
-        }, "rd-update-check").start();
-    }
-
-    private String installedVersion() {
-        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
-        catch (Exception e) { return "?"; }
-    }
-
-    /** Fetch the latest release tag from GitHub. Returns {tag|null, error|null}. */
-    private static String[] fetchLatestTag() {
-        try {
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                    new java.net.URL("https://api.github.com/repos/udarmolota/rimdroid/releases/latest")
-                            .openConnection();
-            c.setRequestProperty("Accept", "application/vnd.github+json");
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
-            int code = c.getResponseCode();
-            try {
-                if (code == 200) {
-                    java.io.BufferedReader r = new java.io.BufferedReader(
-                            new java.io.InputStreamReader(c.getInputStream()));
-                    StringBuilder sb = new StringBuilder(); String ln;
-                    while ((ln = r.readLine()) != null) sb.append(ln);
-                    r.close();
-                    com.google.gson.JsonObject o =
-                            com.google.gson.JsonParser.parseString(sb.toString()).getAsJsonObject();
-                    if (o.has("tag_name") && !o.get("tag_name").isJsonNull())
-                        return new String[]{ o.get("tag_name").getAsString(), null };
-                    return new String[]{ null, "no tag in response" };
-                } else if (code == 404) {
-                    return new String[]{ null, "no releases published yet" };
-                }
-                return new String[]{ null, "GitHub returned " + code };
-            } finally { c.disconnect(); }
-        } catch (Exception e) {
-            return new String[]{ null, e.getMessage() };
-        }
-    }
-
-    /** True only if the seen GitHub tag is STRICTLY NEWER than the installed version. A plain
-     *  "differs" check falsely badged dev builds that run AHEAD of the public release. */
-    private boolean updateAvailable() {
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null) return false;
-        String tag = lp.getLatestSeenTag();
-        if (tag == null || tag.trim().isEmpty()) return false;
-        return compareVersions(tag.replaceFirst("^[vV]", ""), installedVersion()) > 0;
-    }
-
-    /** Compare dotted version strings numerically ("0.2.10" > "0.2.3"). >0 if a is newer than b. The "v"
-     *  of a re-upload separates like a dot: 0.3.4v2 is newer than 0.3.4. */
-    private static int compareVersions(String a, String b) {
-        String[] pa = a.split("[.\\-+ vV]"), pb = b.split("[.\\-+ vV]");
-        int n = Math.max(pa.length, pb.length);
-        for (int i = 0; i < n; i++) {
-            int x = i < pa.length ? parseIntSafe(pa[i]) : 0;
-            int y = i < pb.length ? parseIntSafe(pb[i]) : 0;
-            if (x != y) return Integer.compare(x, y);
-        }
-        return 0;
-    }
-
-    private static int parseIntSafe(String s) {
-        try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; }
-    }
+    private void checkForUpdates() { AppUpdate.showVersion(this, this::refreshUpdateBadge); }
 
     private void refreshUpdateBadge() {
         View dot = findViewById(R.id.update_badge);
-        if (dot != null) dot.setVisibility(updateAvailable() ? View.VISIBLE : View.GONE);
+        if (dot != null) dot.setVisibility(AppUpdate.available(this) ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * Once per day, on launcher start, ask GitHub for the latest release and remember it so the
-     * drawer can badge the GitHub icon. The attempt DAY is recorded before the network call, so a
-     * phone with no internet still tries at most once a day. The stored tag is compared to the live
-     * installed version in {@link #updateAvailable()}, so the badge clears itself after an update.
-     */
     private void maybeDailyUpdateCheck() {
         refreshUpdateBadge();   // reflect whatever we already know, every start
-        maybeShowUpdateDialog();
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null) return;
-        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
-                .format(new java.util.Date());
-        if (today.equals(lp.getUpdateCheckDay())) return;   // already tried today
-        lp.setUpdateCheckDay(today);                        // count the attempt now (even if it fails)
-        new Thread(() -> {
-            String[] res = fetchLatestTag();
-            if (res[0] == null) return;                     // offline/failed — try again tomorrow
-            LauncherPreferences p = LauncherPreferences.getSingleton();
-            if (p != null) p.setLatestSeenTag(res[0]);
-            ui.post(() -> { refreshUpdateBadge(); maybeShowUpdateDialog(); });
-        }, "rd-daily-update-check").start();
-    }
-
-    /**
-     * Once per release: when the daily check has found one newer than the installed version, a window
-     * says so and offers GitHub (as in KenshiDroid). Remembered by the release's tag, so the next window
-     * comes with the next release; the badge stays as it is.
-     */
-    private void maybeShowUpdateDialog() {
-        LauncherPreferences lp = LauncherPreferences.getSingleton();
-        if (lp == null || isFinishing() || isDestroyed() || !updateAvailable()) return;
-        String tag = lp.getLatestSeenTag();
-        if (tag.equals(lp.getUpdateDialogTag())) return;
-        lp.setUpdateDialogTag(tag);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.update_new_title, tag.replaceFirst("^[vV]", "")))
-                .setMessage(getString(R.string.update_new_message, installedVersion()))
-                .setPositiveButton(R.string.update_open_github, (d, w) -> openUrl(getString(R.string.url_github_releases)))
-                .setNegativeButton(R.string.update_later, null)
-                .show();
-    }
-
-    private void showUpdateDialog(String installed, String latest, String err) {
-        String norm = latest != null ? latest.replaceFirst("^[vV]", "") : null;
-        boolean upToDate = norm != null && compareVersions(norm, installed) <= 0;
-        String msg;
-        if (latest == null) {
-            msg = "Installed: " + installed + "\n\nCouldn't check the latest version"
-                    + (err != null ? " (" + err + ")" : "") + ".";
-        } else if (upToDate) {
-            msg = "Installed: " + installed + "\nLatest: " + latest + "\n\nYou're up to date.";
-        } else {
-            msg = "Installed: " + installed + "\nLatest on GitHub: " + latest
-                    + "\n\nA newer version is available.";
-        }
-        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
-                .setTitle("App version")
-                .setMessage(msg)
-                .setNegativeButton("Close", null);
-        if (latest == null || !upToDate) {
-            b.setPositiveButton("Open GitHub", (d, w) -> openUrl(getString(R.string.url_github_releases)));
-        }
-        b.show();
+        AppUpdate.checkOnStart(this, this::refreshUpdateBadge);
     }
 
     /** Open a URL in the user's browser (community / updates links). */

@@ -92,6 +92,28 @@ public class LauncherFragment extends Fragment {
         tvLog              = view.findViewById(R.id.tv_log);
         scrollLog          = view.findViewById(R.id.scroll_log);
 
+        if (LauncherPreferences.requireSingleton().isSpaceTheme()) {
+            scrollLog.setBackgroundResource(R.drawable.space_panel);
+            scrollLog.setTag(R.id.glass_pane, "14");
+            // Titles that would otherwise stand bare on the bright explosion.
+            View logHeader = view.findViewById(R.id.ll_log_header);
+            logHeader.setBackgroundResource(R.drawable.space_panel);
+            logHeader.setTag(R.id.glass_pane, "14");
+            logHeader.setPaddingRelative(Math.round(12 * getResources().getDisplayMetrics().density), 0, 0, 0);
+            TextView newsTitle = (TextView) ((ViewGroup) view.findViewById(R.id.ll_news)).getChildAt(0);
+            newsTitle.setShadowLayer(4 * getResources().getDisplayMetrics().density, 0, 0, 0xFF060D1A);
+            // Bare red letters are hard to read over the picture.
+            TextView notice = view.findViewById(R.id.tv_not_original);
+            int pad = Math.round(10 * getResources().getDisplayMetrics().density);
+            notice.setBackgroundResource(R.drawable.space_panel);
+            notice.setTag(R.id.glass_pane, "14");
+            notice.setPadding(pad, pad, pad, pad);
+            notice.setTextSize(13);
+            notice.setTextColor(0xFFFFB4AB);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) notice.getLayoutParams();
+            lp.setMargins(0, 0, 0, pad);
+        }
+
         rvInstances.setLayoutManager(new LinearLayoutManager(requireContext()));
         instanceAdapter = buildInstanceAdapter();
         rvInstances.setAdapter(instanceAdapter);
@@ -185,13 +207,17 @@ public class LauncherFragment extends Fragment {
         String current = com.rimdroid.BuildConfig.VERSION_NAME;
         if (current.equals(lp.getReleaseNotesShownFor())) return;
         lp.setReleaseNotesShownFor(current);
+        showReleaseNotes(requireContext());
+    }
 
+    /** The "What's new" window; also opened by hand from the version dialog (LauncherActivity). */
+    public static void showReleaseNotes(android.content.Context context) {
         // getText, not getString: the text carries <b>/<i> markup.
-        android.text.SpannableString text = new android.text.SpannableString(getText(R.string.release_notes_body));
+        android.text.SpannableString text = new android.text.SpannableString(context.getText(R.string.release_notes_body));
         android.text.util.Linkify.addLinks(text, android.text.util.Linkify.WEB_URLS);
         androidx.appcompat.app.AlertDialog dialog =
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(getString(R.string.release_notes_title, current))
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                        .setTitle(context.getString(R.string.release_notes_title, com.rimdroid.BuildConfig.VERSION_NAME))
                         .setMessage(text)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
@@ -245,9 +271,34 @@ public class LauncherFragment extends Fragment {
         instances.clear();
         instances.addAll(GameInstanceManager.requireSingleton().getInstances());
         if (instanceAdapter != null) instanceAdapter.notifyDataSetChanged();
-        if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
+        placeInstances();
+        // Not needed at once, and slow enough to be felt while the page opens.
+        if (getView() != null) getView().postDelayed(() -> {
+            if (getContext() != null) InstanceShortcuts.publish(getContext(), instances);
+        }, 700);
         int empty = instances.isEmpty() ? View.VISIBLE : View.GONE;
         if (emptyCard != null) emptyCard.setVisibility(empty);
+    }
+
+    /**
+     * The play button stays put while the log and the news scroll. Not with a long list or a low screen
+     * (landscape), where there would be no room left to scroll in: there the cards scroll along.
+     */
+    private void placeInstances() {
+        View root = getView();
+        if (root == null) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        ViewGroup scrolling = root.findViewById(R.id.ll_scrolling);
+        ViewGroup home = instances.size() <= 2 && dm.heightPixels > dm.widthPixels ? root.findViewById(R.id.fl_pinned) : scrolling;
+        ViewGroup now = (ViewGroup) rvInstances.getParent();
+        if (now == home) return;
+        now.removeView(rvInstances);
+        ViewGroup.MarginLayoutParams lp = home == scrolling
+                ? new android.widget.LinearLayout.LayoutParams(-1, -2) : new android.widget.FrameLayout.LayoutParams(-1, -2);
+        if (home == scrolling) {
+            lp.bottomMargin = Math.round(8 * dm.density);
+            home.addView(rvInstances, home.indexOfChild(emptyCard), lp);
+        } else home.addView(rvInstances, lp);
     }
 
     /** One card per instance: name + a settings (gear) button + a Launch button. */
@@ -256,8 +307,9 @@ public class LauncherFragment extends Fragment {
             @NonNull
             @Override
             public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                View v = LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.game_instance_item, parent, false);
+                View v = LayoutInflater.from(parent.getContext()).inflate(
+                        com.rimdroid.LauncherPreferences.requireSingleton().isSpaceTheme()
+                                ? R.layout.game_instance_item_space : R.layout.game_instance_item, parent, false);
                 return new RecyclerView.ViewHolder(v) {};
             }
 

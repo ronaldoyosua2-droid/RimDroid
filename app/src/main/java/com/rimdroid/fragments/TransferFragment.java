@@ -179,11 +179,14 @@ public class TransferFragment extends Fragment {
                 if (in == null) throw new java.io.IOException("cannot open the file");
                 byte[] buf = new byte[65536];
                 int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
                 out.close();
-                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, userDir, new String[]{part});
+                GameDataTransfer.Result r = GameDataTransfer.importZip(cacheZip, userDir,
+                        new File(gi.getGamePath(), "Mods"), new String[]{part});
                 msg = r.ok() ? app.getString(R.string.transfer_imported, android.text.TextUtils.join(" + ", r.items), gi.getName())
                         : app.getString(R.string.transfer_import_failed, r.error);
+                String details = r.ok() ? importDetails(app, r) : "";
+                if (!details.isEmpty()) { showResult(msg + "\n\n" + details); return; }
             } catch (Exception e) {
                 msg = app.getString(R.string.transfer_import_failed, String.valueOf(e.getMessage()));
             } finally {
@@ -192,6 +195,28 @@ public class TransferFragment extends Fragment {
             }
             toastLater(msg);
         }, "data-import").start();
+    }
+
+    /** What the player should know beyond "restored"; empty when there is nothing. */
+    private static String importDetails(Context app, GameDataTransfer.Result r) {
+        List<String> lines = new java.util.ArrayList<>();
+        if (!r.broken.isEmpty())
+            lines.add(app.getString(R.string.transfer_broken, android.text.TextUtils.join("\n", r.broken)));
+        if (r.modSettings > 0) {
+            lines.add(app.getString(R.string.transfer_mod_settings, r.modSettings, r.modSettingsRenamed,
+                    r.modSettingsUnknown.size()));
+            if (!r.modSettingsUnknown.isEmpty()) lines.add(android.text.TextUtils.join("\n", r.modSettingsUnknown));
+        }
+        return android.text.TextUtils.join("\n\n", lines);
+    }
+
+    private void showResult(String msg) {
+        android.app.Activity a = getActivity();
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            if (a.isFinishing() || a.isDestroyed()) return;
+            new MaterialAlertDialogBuilder(a).setMessage(msg).setPositiveButton(android.R.string.ok, null).show();
+        });
     }
 
     private void importControls(Uri uri, String instance) {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Indonesian: only the What's new window and the glass theme; the rest of the app falls back to English. -->
+<resources>
+    <string name="theme_space">Sci-fi glass (luar angkasa)</string>
+    <string name="glass_label">Tombol sci-fi glass</string>
+    <string name="glass_hint">Tombol di layar bening seperti air dan menyala biru tua saat dipencet. Opacity per tombol di editor hanya berlaku kalau tema ini dimatikan. Berlaku saat game dibuka lagi.</string>
+    <string name="glass_opacity_label">Opacity kaca: %1$d%%</string>
+    <string name="glass_hiding_opacity_label">Opacity tombol yang auto-hide: %1$d%%</string>
+    <string name="glass_outer_label">Efek luar analog mouse</string>
+    <string name="glass_outer_full">Penuh</string>
+    <string name="glass_outer_faint">Transparan</string>
+    <string name="glass_outer_off">Mati</string>
+    <string name="glass_fire_label">Api kosmik di analog mouse</string>
+    <string name="glass_fire_hint">Matikan kalau game terasa berat saat menggerakkan kursor.</string>
+    <string name="release_notes_title">What\'s new di RimDroid Clone %1$s</string>
+    <string name="release_notes_body"><b>✨ BARU</b>\n\n<b>• Ikon aplikasi baru</b>\nTetesan air berbentuk kotak dengan logo RimDroid di dalamnya, jadi mudah dibedakan dari RimDroid yang asli.\n\n<i>RimDroid Clone adalah versi tidak resmi, dibuat dari RimDroid karya udarmolota.</i></string>
+    <string name="transfer_broken">Save berikut terpotong di dalam ZIP, jadi tidak dipasang. Ekspor ulang:\n%1$s</string>
+    <string name="transfer_mod_settings">Setelan mod: %1$d file. Disesuaikan dengan nama folder mod di sini: %2$d. Modnya tidak terpasang di sini: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">RimDroid Clone %1$s sudah ada</string>
+    <string name="clone_update_message">Versimu sekarang %1$s. Ukuran unduhan %2$d MB. Game, mod, dan save tetap ada.</string>
+    <string name="clone_update_go">Perbarui</string>
+    <string name="clone_update_checking">Memeriksa versi baru…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">Kamu sudah memakai versi terbaru.</string>
+    <string name="clone_update_check_failed">Gagal memeriksa versi baru: %1$s</string>
+    <string name="clone_update_downloading">Mengunduh: %1$d%% (%2$d dari %3$d MB)\nBiarkan RimDroid Clone tetap terbuka.</string>
+    <string name="clone_update_failed">Pembaruan gagal: %1$s</string>
+    <string name="clone_update_retry">Coba lagi</string>
+    <string name="clone_update_game_running">Pembaruan siap. Simpan dan tutup gamenya dulu, lalu tekan Perbarui.</string>
+    <string name="clone_update_permission">Pembaruan siap. Android perlu izinmu sekali saja: nyalakan \"Izinkan dari sumber ini\" untuk RimDroid Clone, lalu kembali ke sini.</string>
+    <string name="clone_update_open_settings">Buka setelan</string>
+</resources>

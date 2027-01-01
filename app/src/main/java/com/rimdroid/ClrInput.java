@@ -30,6 +30,10 @@ final class ClrInput implements InputSink.Backend {
     ClrInput(Context context, FrameLayout root, String instanceName) {
         InputSink.setBackend(this);
         controls = new InputControlsView(context, 1f, instanceName);   // the game fills the screen
+        controls.setBuildMode(() -> {
+            try { return (ClrActivity.placingMode() & 3) != 0; }
+            catch (UnsatisfiedLinkError e) { return false; }
+        });
         root.addView(controls, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         keyboard = new KeyboardCatcher(context);

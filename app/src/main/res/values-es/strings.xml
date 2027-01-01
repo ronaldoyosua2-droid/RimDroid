@@ -63,6 +63,8 @@
     <string name="reverse_landscape_hint">Voltea el juego al modo horizontal opuesto; sigue fijo, sin rotación libre. Actívalo si tu control o soporte sostiene el teléfono al revés.</string>
     <string name="compat_mode_label">Modo de compatibilidad</string>
     <string name="compat_mode_hint">Actívalo si el juego no inicia (pantalla negra o se queda en la carga). Es un poco más lento, pero ayuda a que arranque en algunos dispositivos.</string>
+    <string name="auto_hide_label">Ocultar botones sin usar</string>
+    <string name="auto_hide_hint">Los botones en pantalla desaparecen tras 5 segundos sin uso. Los controles del cursor, la cámara y los clics se quedan. Toca donde estaba un botón para que vuelvan todos.</string>
     <string name="haptic_label">Vibrar al pulsar un botón</string>
     <string name="hud_label">En pantalla durante el juego</string>
     <string name="hud_off">No</string>
@@ -331,8 +333,6 @@
     <string name="vk_compat_on">Activada</string>
     <string name="vk_compat_off">Desactivada</string>
     <string name="vk_compat_hint">Actívala si la imagen se congela en el logotipo o en el menú mientras el juego sigue funcionando. La imagen es la misma; Unity construye cada fotograma de otra forma. Se aplica en el próximo inicio.</string>
-    <string name="release_notes_title">Novedades de la v%1$s</string>
-    <string name="release_notes_body"><b>– RimDroid 1.0: fuera de la beta</b>\nRimWorld 1.6 y 1.7 se pueden jugar, con mods.\n\n<b>– RimWorld 1.7.5041</b>\nCorregidos el fondo negro del menú, las imágenes que faltaban y los puntos de colores en el mapa. El primer inicio de 1.7 tras esta actualización puede tardar más de lo normal.\n\n<b>– El teclado se abre solo (1.7)</b>\nToca un campo de texto y escribe. Se desactiva en Ajustes → \"Abrir el teclado automáticamente\". ¡Gracias a Wishing-Qi!\n\n<b>– Orden de mods más inteligente</b>\nPantalla de mods → Ordenar: primero las librerías; se respetan las dependencias y las reglas de \"cargar después\". Mantén pulsado Ordenar para ordenar alfabéticamente. ¡Gracias a MushussuBabylon!\n\n<b>– Reducir las imágenes grandes de los mods</b>\nUn botón en la pantalla de mods: los mods ocupan menos espacio y el primer inicio es más rápido.\n\n<b>– Steam: inicia sesión una vez, las horas cuentan</b>\nMarca \"Recordar inicio de sesión de Steam\" al descargar el juego o sincronizar las partidas en la nube. Menú lateral → Cuenta de Steam → \"Contar el tiempo de juego en Steam\": tus horas cuentan mientras juegas.\n\n<b>– Combat Extended en 1.7</b>\nCargan todos sus parches.\n\n<i>Antes de actualizar, haz una copia de tus partidas: barra inferior → Importar → Partidas → Exportar.</i></string>
     <string name="nav_mods">Mods</string>
     <string name="mods_active">Activos (%1$d) — en orden de carga</string>
     <string name="mods_inactive">Inactivos (%1$d)</string>
@@ -568,4 +568,20 @@
     <string name="mods_install_busy">Se están instalando mods. Inicia el juego cuando termine.</string>
     <string name="mods_kept_old">Sin actualizar: la versión nueva no es para RimWorld %1$s. Se conserva la que funciona:%2$s</string>
     <string name="mods_other_version">No es para RimWorld %1$s, el juego podría no iniciar con este mod:%2$s</string>
+    <string name="transfer_broken">Estas partidas están cortadas en el zip y se omitieron. Expórtalas de nuevo:\n%1$s</string>
+    <string name="transfer_mod_settings">Ajustes de mods: %1$d archivos. Adaptados a una carpeta renombrada: %2$d. Mod no instalado aquí: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">Ya está RimDroid Clone %1$s</string>
+    <string name="clone_update_message">Tienes la %1$s. La descarga ocupa %2$d MB. Tu juego, mods y partidas se conservan.</string>
+    <string name="clone_update_go">Actualizar</string>
+    <string name="clone_update_checking">Buscando actualizaciones…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">Tienes la versión más reciente.</string>
+    <string name="clone_update_check_failed">No se pudo buscar una versión nueva: %1$s</string>
+    <string name="clone_update_downloading">Descargando: %1$d%% (%2$d de %3$d MB)\nMantén abierto RimDroid Clone.</string>
+    <string name="clone_update_failed">La actualización falló: %1$s</string>
+    <string name="clone_update_retry">Reintentar</string>
+    <string name="clone_update_game_running">La actualización está lista. Guarda y cierra el juego y luego toca Actualizar.</string>
+    <string name="clone_update_permission">La actualización está lista. Android necesita tu permiso una vez: activa «Permitir desde esta fuente» para RimDroid Clone y vuelve aquí.</string>
+    <string name="clone_update_open_settings">Abrir ajustes</string>
 </resources>

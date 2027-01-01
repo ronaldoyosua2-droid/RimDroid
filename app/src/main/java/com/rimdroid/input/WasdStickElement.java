@@ -106,7 +106,70 @@ public class WasdStickElement extends ControlElement {
 
     @Override public void reset() { releaseAll(); pointerId = -1; knobX = knobY = 0; }
 
+    // Glass theme: the knob turns into an arrow that leans towards the pressed letter(s).
+    private static final float MORPH_MS = 220f;
+    private final Paint letters = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float[] lit = new float[4];
+    private float morph, angle, leanX, leanY;
+
+    private static String letter(Binding b) {
+        switch (b) {
+            case KEY_UP: return "W";
+            case KEY_RIGHT: return "D";
+            case KEY_DOWN: return "S";
+            case KEY_LEFT: return "A";
+            default: return b.label.length() <= 3 ? b.label : b.label.substring(0, 1);
+        }
+    }
+
+    private void drawGlass(Canvas c, GlassStyle g) {
+        float cx = centerX(), cy = centerY(), unit = dp(1) * scale;
+        int dx = (pressed[1] ? 1 : 0) - (pressed[3] ? 1 : 0), dy = (pressed[2] ? 1 : 0) - (pressed[0] ? 1 : 0);
+        boolean moving = dx != 0 || dy != 0;
+        float len = (float) Math.hypot(dx, dy), toX = moving ? dx / len * 8 : 0, toY = moving ? dy / len * 8 : 0;
+        // The short way round, so left to up does not spin the arrow three quarters of a turn.
+        float turn = 0;
+        if (moving) {
+            float to = (float) Math.toDegrees(Math.atan2(dy, dx)) + 90;
+            turn = ((to - angle) % 360 + 540) % 360 - 180;
+        }
+        float dt = view.frameDelta();
+        float step = g.motion ? Math.min(1f, dt / 70f) : 1f;
+        // A resting drop is round: it may point anywhere at once.
+        angle += morph == 0f ? turn : turn * step;
+        leanX += (toX - leanX) * step;
+        leanY += (toY - leanY) * step;
+        float was = morph;
+        morph = !g.motion ? (moving ? 1 : 0) : GlassStyle.clamp01(morph + (moving ? dt : -dt) / MORPH_MS);
+        boolean busy = morph != was || Math.abs(toX - leanX) + Math.abs(toY - leanY) > .05f || Math.abs(turn) > .5f;
+
+        g.drawStickRing(c, cx, cy, outerR(), shown);
+        letters.setTextAlign(Paint.Align.CENTER);
+        letters.setFakeBoldText(true);
+        letters.setTextSize(13 * unit);
+        letters.setShadowLayer(dp(1.5f), 0, dp(1), 0xC000121C);
+        float mid = (letters.descent() + letters.ascent()) / 2f, r = 37 * unit;
+        for (int i = 0; i < 4; i++) {
+            float to = pressed[i] ? 1 : 0;
+            lit[i] += (to - lit[i]) * step;
+            if (Math.abs(to - lit[i]) > .02f) busy = true;
+            letters.setColor(0xFFFFFFFF);
+            letters.setAlpha(GlassStyle.alpha((.75f * g.opacity + (1 - .75f * g.opacity) * lit[i]) * shown));
+            float x = cx + (i == 1 ? r : i == 3 ? -r : 0), y = cy + (i == 2 ? r : i == 0 ? -r : 0);
+            c.drawText(letter(dirs[i]), x, y - mid, letters);
+        }
+        g.drawArrow(c, cx + leanX * unit, cy + leanY * unit, unit, angle, GlassStyle.easeOut(morph), shown);
+        if (highlighted) {
+            stroke.setColor(0xFF33C0FF);
+            stroke.setStrokeWidth(dp(3));
+            c.drawCircle(cx, cy, outerR(), stroke);
+        }
+        if (busy) view.needFrame();
+    }
+
     @Override public void draw(Canvas c) {
+        GlassStyle glass = view.glass(this);
+        if (glass != null) { drawGlass(c, glass); return; }
         float cx = centerX(), cy = centerY();
         fill.setColor(0x00FFFFFF | ((int)(alpha * 0.20f) << 24));
         stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));

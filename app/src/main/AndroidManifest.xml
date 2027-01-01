@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The clone installs its own updates (AppUpdate); Android still asks each time. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -57,7 +59,7 @@
             android:name=".LauncherActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme">
+            android:theme="@style/AppTheme.Start">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -67,7 +69,8 @@
         <activity
             android:name=".GameActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|touchscreen"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme.Game" />
 
         <!-- RimWorld 1.7 on .NET (experimental): own process, never the launcher's or box64's. -->
         <activity
@@ -77,16 +80,16 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustNothing|stateAlwaysHidden"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/AppTheme.Game" />
 
         <activity
             android:name=".ControlsEditorActivity"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/AppTheme.Start" />
 
         <activity
             android:name=".GamepadMapperActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/AppTheme.Start" />
 
         <service
             android:name=".InstallerService"
@@ -108,7 +111,7 @@
 
         <provider
             android:name=".AppStorageProvider"
-            android:authorities="com.rimdroid.STORAGE_PROVIDER_AUTHORITY"
+            android:authorities="${applicationId}.STORAGE_PROVIDER_AUTHORITY"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -120,7 +123,7 @@
         <!-- Shares the bug-report log zip (from cache) as a content:// URI an email app can attach. -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.rimdroid.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

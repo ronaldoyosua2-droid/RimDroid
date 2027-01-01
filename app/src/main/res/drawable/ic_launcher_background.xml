@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only shows while a launcher moves the icon's layers: the drop in the foreground covers all of it. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#393939"/>
+    <solid android:color="#26313D"/>
 </shape>

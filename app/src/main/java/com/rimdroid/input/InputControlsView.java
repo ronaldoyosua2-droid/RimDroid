@@ -81,6 +81,21 @@ public class InputControlsView extends View {
     /** Light haptic tick on button press, when the user enabled it (per-instance, default off). */
     private boolean hapticEnabled = false;
 
+    // ---- auto-hide (per-instance, default off) ----
+    // Buttons nobody touched for AUTO_HIDE_MS disappear completely, so they do not cover the game; the
+    // cursor, camera and mouse-button controls stay (ControlElement.canAutoHide). A tap where a hidden
+    // one was only brings them all back: it presses nothing and does not reach the game.
+    static final long AUTO_HIDE_MS = 5000;
+    private boolean autoHideEnabled = false;
+    private boolean autoHidden = false;
+    private int revealPointerId = -1;   // the finger that brought the buttons back, until it lifts
+    private final Runnable autoHide = () -> {
+        for (ControlElement el : elements)
+            if (el.canAutoHide() && el.isTouched() && !isPinned(el)) { wakeAutoHide(); return; }   // still in use
+        autoHidden = true;
+        invalidate();
+    };
+
     public InputControlsView(Context c, float renderScale) {
         this(c, renderScale, null);
     }
@@ -96,11 +111,55 @@ public class InputControlsView extends View {
         loadFromPrefsOrDefault();
         // Haptic preference: per-instance with a global fallback (matches drag-pan etc.).
         if (instanceName != null) {
-            hapticEnabled = new com.rimdroid.InstanceSettings(instanceName).isHapticFeedback();
+            com.rimdroid.InstanceSettings is = new com.rimdroid.InstanceSettings(instanceName);
+            hapticEnabled = is.isHapticFeedback();
+            autoHideEnabled = is.isAutoHideControls();
+            glass = glassFrom(is, density, is.getGlassOpacity());
+            glassHiding = autoHideEnabled ? glassFrom(is, density, is.getGlassHidingOpacity()) : glass;
         } else {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             hapticEnabled = lp != null && lp.isHapticFeedback();
+            autoHideEnabled = lp != null && lp.isAutoHideControls();
         }
+    }
+
+    // ---- glass theme (GlassStyle; per-instance) ----
+    private GlassStyle glass;
+    /** While auto-hide is on, the controls that hide have an opacity of their own (else the same object). */
+    private GlassStyle glassHiding;
+    private long frameTime, lastFrame;
+    private float frameDelta;
+    private boolean moreFrames;
+    /** The next frame of an animation, at most 60 a second: a faster screen leaves the rest to the game. */
+    private final Runnable nextFrame = new Runnable() {
+        @Override public void run() {
+            removeCallbacks(this);
+            if (android.os.SystemClock.uptimeMillis() - frameTime < 12) postOnAnimation(this);
+            else invalidate();
+        }
+    };
+    private boolean prepared;
+
+    /** Paints the pressed looks ahead, off the main thread: at the first press it was a visible hitch. */
+    private void prepareGlass() {
+        List<Runnable> work = new java.util.ArrayList<>();
+        for (ControlElement el : elements) el.prepareGlass(glass(el), work);
+        Thread t = new Thread(() -> { for (Runnable r : work) r.run(); }, "rd-glass");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    /** How the elements draw themselves: the glass theme, or null for the classic look. */
+    GlassStyle glass(ControlElement el) { return el.canAutoHide() ? glassHiding : glass; }
+    /** The time of the frame being drawn, and since the one before (one frame's worth after a rest). */
+    long frameTime() { return frameTime; }
+    float frameDelta() { return frameDelta; }
+    /** Called while drawing: something still moves, draw again. Nothing is redrawn at rest. */
+    void needFrame() { moreFrames = true; }
+
+    private static GlassStyle glassFrom(com.rimdroid.InstanceSettings is, float density, int percent) {
+        return !is.isGlassControls() ? null
+                : new GlassStyle(density, percent / 100f, is.getGlassOuter(), is.isGlassFire());
     }
 
     /** Light haptic tick on a control press, only when the user enabled it (default off).
@@ -136,10 +195,141 @@ public class InputControlsView extends View {
         }
     }
 
+    void setAutoHideEnabled(boolean enabled) {
+        autoHideEnabled = enabled;
+        startBuildPoll();
+        wakeAutoHide();
+    }
+
+    /** Show the auto-hidden buttons and start counting again. */
+    private void wakeAutoHide() {
+        ui.removeCallbacks(autoHide);
+        if (autoHidden) { autoHidden = false; invalidate(); }
+        if (autoHideEnabled && !editMode && isAttachedToWindow() && getWindowVisibility() == VISIBLE)
+            ui.postDelayed(autoHide, AUTO_HIDE_MS);
+    }
+
+    /** Hidden by the timer now. With everything hidden by hand ("V") the V button stays, as ever. */
+    private boolean isAutoHidden(ControlElement el) {
+        if (editMode || controlsHidden || el.isTouched() || el.isLatched() || isPinned(el)) return false;
+        return buildExtras.contains(el) || (autoHidden && el.canAutoHide());
+    }
+
+    private boolean isOverAutoHidden(float x, float y) {
+        for (ControlElement el : elements) if (isAutoHidden(el) && el.isPointOver(x, y)) return true;
+        return false;
+    }
+
+    // ---- building keeps Q and E (rotate) on screen, only with auto-hide on ----
+    // The game's own answer to "is something being placed" (ClrActivity / NativeInput.placingMode) is
+    // asked a few times a second. While it is, the layout's Q and E do not hide; one the layout lacks is
+    // lent for that time (buildExtras) and never saved with it.
+    static final long BUILD_POLL_MS = 150;
+    private java.util.function.BooleanSupplier buildMode;
+    private boolean building;
+    private final List<ControlElement> buildExtras = new ArrayList<>();
+    private final Runnable buildPoll = this::pollBuildMode;
+
+    /** Asked on the main thread: is the player placing something in the game now? */
+    public void setBuildMode(java.util.function.BooleanSupplier source) {
+        buildMode = source;
+        startBuildPoll();
+    }
+
+    private void startBuildPoll() {
+        ui.removeCallbacks(buildPoll);
+        if (buildMode != null && autoHideEnabled && isAttachedToWindow() && getWindowVisibility() == VISIBLE)
+            ui.postDelayed(buildPoll, BUILD_POLL_MS);
+    }
+
+    private void pollBuildMode() {
+        boolean now = !editMode && buildMode.getAsBoolean();
+        if (now) lendMissingRotateButtons();
+        if (now != building) { building = now; invalidate(); }
+        startBuildPoll();
+    }
+
+    private boolean isPinned(ControlElement el) {
+        return building && (isButtonFor(el, Binding.KEY_Q) || isButtonFor(el, Binding.KEY_E));
+    }
+
+    private static boolean isButtonFor(ControlElement el, Binding b) {
+        return el instanceof ButtonElement && ((ButtonElement) el).getBinding() == b;
+    }
+
+    private static ControlElement buttonFor(List<ControlElement> in, Binding b) {
+        for (ControlElement el : in) if (isButtonFor(el, b)) return el;
+        return null;
+    }
+
+    /** What is on screen in play: the layout, and the lent buttons. */
+    private List<ControlElement> inPlay() {
+        if (editMode || buildExtras.isEmpty()) return elements;
+        List<ControlElement> all = new ArrayList<>(elements);
+        all.addAll(buildExtras);
+        return all;
+    }
+
+    private void lendMissingRotateButtons() {
+        for (Binding b : new Binding[]{ Binding.KEY_Q, Binding.KEY_E }) {
+            ControlElement lent = buttonFor(buildExtras, b);
+            if (buttonFor(elements, b) != null) {   // the player's own is there (now)
+                if (lent != null) { lent.reset(); buildExtras.remove(lent); }
+                continue;
+            }
+            if (lent != null || getWidth() == 0) continue;
+            ControlElement partner = buttonFor(inPlay(), b == Binding.KEY_Q ? Binding.KEY_E : Binding.KEY_Q);
+            ControlElementDescription d = ControlElementDescription.button(b.label, b, "CIRCLE", .94f, .3f);
+            d.scale = partner != null ? partner.getScale() : .5f;
+            d.alpha = partner != null ? partner.getAlpha() : 28;
+            ButtonElement el = new ButtonElement(this, d);
+            placeFree(el, partner);
+            el.stepShown(false, false, 0, 0);   // comes in like any other
+            buildExtras.add(el);
+        }
+    }
+
+    /** The free place nearest to its partner (else to the right edge), off the lower part where the game's menus are. */
+    private void placeFree(ButtonElement el, ControlElement partner) {
+        float step = el.dp(92f + 16f) * el.getScale(), w = getWidth(), h = getHeight();
+        float px = partner != null ? partner.centerX() : w, py = partner != null ? partner.centerY() : h * .3f;
+        float bestX = -1, bestY = 0, best = Float.MAX_VALUE;
+        for (float x = step / 2; x < w; x += step / 4)
+            for (float y = step / 2; y < h * .6f; y += step / 4) {
+                float far = (float) Math.hypot(x - px, y - py);
+                if (far < best && fits(x, y, step)) { best = far; bestX = x; bestY = y; }
+            }
+        if (bestX >= 0) el.setCenterPx(bestX, bestY);
+    }
+
+    private boolean fits(float x, float y, float step) {
+        float r = step / 2;
+        if (x < r || y < r || x > getWidth() - r || y > getHeight() - r) return false;
+        for (ControlElement other : inPlay()) {
+            if (other instanceof TouchpadElement && ((TouchpadElement) other).catchesWholeScreen()) continue;
+            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+                if (other.isPointOver(x + i * r, y + j * r)) return false;
+        }
+        return true;
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        startBuildPoll();
+        wakeAutoHide();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        ui.removeCallbacks(autoHide);
+        ui.removeCallbacks(buildPoll);
+        super.onDetachedFromWindow();
+    }
+
     /** Flip the hide-all-controls state (bound to the default "V" button). */
     public void toggleControlsHidden() {
         controlsHidden = !controlsHidden;
         resetAll();          // release any held inputs from buttons we're about to hide
+        wakeAutoHide();
         invalidate();
     }
 
@@ -149,6 +339,7 @@ public class InputControlsView extends View {
         if (controlsHidden == hidden) return;
         controlsHidden = hidden;
         resetAll();
+        wakeAutoHide();
         invalidate();
     }
 
@@ -293,36 +484,85 @@ public class InputControlsView extends View {
         // element reject the fresh DOWN → the touch falls through to the map-pan gesture. That was the
         // "first, precise tap on the mouse-stick just pans the screen; the second tap works" bug.
         if (a == MotionEvent.ACTION_DOWN) {
-            for (ControlElement el : elements) el.clearStalePointer();
+            for (ControlElement el : inPlay()) el.clearStalePointer();
+            revealPointerId = -1;
         }
         boolean consumed = false;
+        if (revealPointerId >= 0) {
+            // The finger that brought the buttons back does nothing else until it lifts.
+            int pid = e.getPointerId(e.getActionIndex());
+            if (a == MotionEvent.ACTION_CANCEL) revealPointerId = -1;
+            else if ((a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) && pid == revealPointerId) {
+                revealPointerId = -1;
+                return true;
+            } else if (a == MotionEvent.ACTION_MOVE && e.getPointerCount() == 1) return true;
+        }
         // Broadcast; on DOWN the first element to claim the pointer wins. A full-screen touchpad
         // claims everywhere, so on a DOWN it is offered the touch only after every other control.
         for (int pass = 0; pass < 2 && !(down && consumed); pass++) {
-            for (ControlElement el : elements) {
+            // Before a full-screen touchpad, after every visible control.
+            if (down && pass == 1 && isOverAutoHidden(e.getX(e.getActionIndex()), e.getY(e.getActionIndex()))) {
+                revealPointerId = e.getPointerId(e.getActionIndex());
+                maybeHaptic();
+                wakeAutoHide();
+                return true;
+            }
+            for (ControlElement el : inPlay()) {
                 boolean wide = el instanceof TouchpadElement && ((TouchpadElement) el).catchesWholeScreen();
                 if (down ? (wide != (pass == 1)) : pass == 1) continue;
                 // While hidden, only the toggle button reacts — everything else is non-interactive
                 // so taps pass through to the game (pan/zoom) instead of hitting invisible buttons.
                 if (controlsHidden && !isControlsToggle(el)) continue;
-                if (el.handleTouch(e)) { consumed = true; if (down) break; }
+                if (isAutoHidden(el)) continue;
+                if (el.handleTouch(e)) {
+                    consumed = true;
+                    if (el.canAutoHide() && !isPinned(el)) wakeAutoHide();   // in use: count from here
+                    if (down) break;
+                }
             }
         }
         return consumed; // false -> Activity gets it (pinch-zoom / direct tap)
     }
 
     /** Release any held inputs (call when leaving the game / pausing). */
-    public void resetAll() { for (ControlElement el : elements) el.reset(); }
+    public void resetAll() { for (ControlElement el : inPlay()) el.reset(); }
 
     // ============================== drawing ===================================
 
-    @Override protected void onDraw(Canvas c) {
-        if (editMode && snapToGrid) drawGrid(c);
-        for (ControlElement el : elements) {
+    private void drawClassic(Canvas c) {
+        for (ControlElement el : inPlay()) {
             // In play mode, when hidden, draw only the toggle button. The editor always shows all.
             if (!editMode && controlsHidden && !isControlsToggle(el)) continue;
+            if (isAutoHidden(el)) continue;
             el.draw(c);
         }
+    }
+
+    /** As drawClassic, but what goes away fades and what comes back grows in, one after another. */
+    private void drawGlass(Canvas c) {
+        frameTime = android.os.SystemClock.uptimeMillis();
+        frameDelta = lastFrame == 0 ? 16f : Math.min(50f, Math.max(1f, frameTime - lastFrame));
+        moreFrames = false;
+        int i = 0;
+        for (ControlElement el : inPlay()) {
+            boolean visible = editMode || !((controlsHidden && !isControlsToggle(el)) || isAutoHidden(el));
+            if (el.stepShown(visible, glass.motion && !editMode, frameTime, 22L * i++)) moreFrames = true;
+            if (el.shown <= 0f) continue;
+            if (el.shown >= 1f) { el.draw(c); continue; }
+            float k = .72f + .28f * el.shown;
+            c.save();
+            c.scale(k, k, el.centerX(), el.centerY());
+            el.draw(c);
+            c.restore();
+        }
+        lastFrame = moreFrames ? frameTime : 0;
+        if (moreFrames) postOnAnimation(nextFrame);
+        if (!prepared) { prepared = true; prepareGlass(); }
+    }
+
+    @Override protected void onDraw(Canvas c) {
+        if (editMode && snapToGrid) drawGrid(c);
+        if (glass != null) drawGlass(c); else drawClassic(c);
         if (!editMode && curX >= 0 && cursorVisible) drawCursor(c);
         if (inGameEdit) drawEditBanner(c);
     }
@@ -407,13 +647,17 @@ public class InputControlsView extends View {
     @Override protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
         if (visibility != VISIBLE) endInGameEdit();   // leaving the game keeps what was moved
+        startBuildPoll();
+        wakeAutoHide();   // back in the game: visible first; away: stops the timer
     }
 
     public void setEditMode(boolean edit, EditorListener listener) {
+        if (edit) { resetAll(); buildExtras.clear(); building = false; }
         this.editMode = edit;
         this.editorListener = listener;
         if (edit) resetAll();
         else { selected = null; dragging = null; }
+        wakeAutoHide();
         invalidate();
     }
 

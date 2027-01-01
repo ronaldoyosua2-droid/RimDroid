@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid</string>
+    <string name="app_name">RimDroid Clone</string>
     <string name="launch">Launch</string>
     <string name="no_instances">No instances installed</string>
     <string name="choose_instance_prompt">— Choose an instance —</string>
@@ -68,6 +68,18 @@
     <string name="texcache_progress">%1$d / %2$d</string>
     <string name="texcache_skip">Skip</string>
     <string name="texcache_game_assets">Game textures…</string>
+    <string name="auto_hide_label">Auto-hide unused buttons</string>
+    <string name="glass_label">Sci-fi glass buttons</string>
+    <string name="glass_hint">On-screen buttons look like clear water and glow dark blue while pressed. The opacity set per button in the editor works only with this off. Applies at the next game launch.</string>
+    <string name="glass_opacity_label">Glass opacity: %1$d%%</string>
+    <string name="glass_hiding_opacity_label">Opacity of the auto-hide buttons: %1$d%%</string>
+    <string name="glass_outer_label">Ring around the cursor pad</string>
+    <string name="glass_outer_full">Full</string>
+    <string name="glass_outer_faint">Transparent</string>
+    <string name="glass_outer_off">Off</string>
+    <string name="glass_fire_label">Cosmic fire on the cursor pad</string>
+    <string name="glass_fire_hint">Turn this off if the game slows down while you move the cursor.</string>
+    <string name="auto_hide_hint">On-screen buttons disappear after 5 seconds without use. The cursor, camera and mouse-click controls stay. Tap where a button was to bring them all back.</string>
     <string name="haptic_label">Vibrate on button press</string>
     <string name="hud_label">In-game display</string>
     <string name="hud_off">Off</string>
@@ -99,11 +111,12 @@
     <string name="launcher_empty_steam">Download from Steam</string>
     <string name="launcher_empty_gog">Download from GOG</string>
     <string name="launcher_empty_guide">Before playing, create an instance first — an installed copy of RimWorld. Tap + at the top to add game files, or use the buttons below to download directly from Steam or GOG. Downloading from Steam creates an instance automatically; after a GOG download finishes, tap \"Create an instance\" on that page to install.</string>
-    <!-- "What's new" dialog, shown once per version (LauncherFragment.maybeShowReleaseNotes). English
-         only, like the release notes it is cut from. Read with getText, so <b>/<i> are kept; keep it on
+    <!-- "What's new" dialog, shown once per version (LauncherFragment.maybeShowReleaseNotes). RimDroid
+         Clone's own changes: rewrite the body for every build, here and in values-in. Read with getText, so <b>/<i> are kept; keep it on
          one line, because a line break inside a string resource turns into a leading space. -->
-    <string name="release_notes_title">What\'s new in v%1$s</string>
-    <string name="release_notes_body"><b>– RimDroid 1.0: out of beta</b>\nRimWorld 1.6 and 1.7 are both playable, with mods.\n\n<b>– RimWorld 1.7.5041</b>\nFixed the black menu background, missing pictures and colored dots on the map. The first start of 1.7 after this update may take longer than usual.\n\n<b>– The keyboard opens by itself (1.7)</b>\nTap a text field and start typing. You can turn it off in Settings → Auto-show keyboard. Thanks to Wishing-Qi!\n\n<b>– Smarter mod sorting</b>\nMods screen → Sort: libraries go first, dependencies and \"load after\" rules are respected. Hold Sort to sort alphabetically. Thanks to MushussuBabylon!\n\n<b>– Shrink big mod pictures</b>\nA button on the Mods screen: mods take less storage and the first start is faster.\n\n<b>– Steam: sign in once, hours count</b>\nTick \"Remember Steam sign-in\" when downloading the game or syncing cloud saves. Side menu → Steam Account → \"Count play time on Steam\": your hours count while you play.\n\n<b>– Combat Extended on 1.7</b>\nAll its patches load.\n\n<i>Before updating, back up your saves: bottom bar → Import → Saves → Export.</i></string>
+    <string name="release_notes_title">What\'s new in RimDroid Clone %1$s</string>
+    <string name="release_notes_open">What\'s new</string>
+    <string name="release_notes_body"><b>✨ NEW</b>\n\n<b>• New app icon</b>\nA square drop of water with the RimDroid logo inside, so the clone is easy to tell from the original RimDroid.\n\n<i>RimDroid Clone is an unofficial build based on RimDroid by udarmolota.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
     <string name="link_x">RimDroid on X</string>
     <string name="link_reddit">RimDroid on Reddit</string>
@@ -194,6 +207,7 @@
     <string name="etc2_cache_cleared">Texture cache cleared</string>
     <string name="etc2_cache_clear_failed">Could not delete the texture cache</string>
     <string name="app_settings_note">Game settings (renderer, driver, debug, render scale, controls) are per-instance — open them from a game card\'s gear icon.</string>
+    <string name="theme_space">Sci-fi glass (space)</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -590,4 +604,20 @@
     <string name="mods_install_busy">Mods are being installed. Start the game when it is done.</string>
     <string name="mods_kept_old">Not updated, the new version is not for RimWorld %1$s. Your working version stays:%2$s</string>
     <string name="mods_other_version">Not made for RimWorld %1$s, the game may not start with it:%2$s</string>
+    <string name="transfer_broken">These saves are cut off in the zip and were left out. Export them again:\n%1$s</string>
+    <string name="transfer_mod_settings">Mod settings: %1$d files. Matched to a renamed mod folder: %2$d. Mod not installed here: %3$d.</string>
+    <!-- Updates of the clone itself (AppUpdate). -->
+    <string name="clone_update_title">RimDroid Clone %1$s is out</string>
+    <string name="clone_update_message">You have %1$s. The download is %2$d MB. Your game, mods and saves stay.</string>
+    <string name="clone_update_go">Update</string>
+    <string name="clone_update_checking">Checking for updates…</string>
+    <string name="clone_update_installed">RimDroid Clone %1$s</string>
+    <string name="clone_update_current">You have the newest version.</string>
+    <string name="clone_update_check_failed">Couldn\'t check for a new version: %1$s</string>
+    <string name="clone_update_downloading">Downloading: %1$d%% (%2$d of %3$d MB)\nKeep RimDroid Clone open.</string>
+    <string name="clone_update_failed">The update didn\'t work: %1$s</string>
+    <string name="clone_update_retry">Try again</string>
+    <string name="clone_update_game_running">The update is ready. Save and close the game first, then tap Update.</string>
+    <string name="clone_update_permission">The update is ready. Android needs your permission once: turn on \"Allow from this source\" for RimDroid Clone, then come back here.</string>
+    <string name="clone_update_open_settings">Open settings</string>
 </resources>

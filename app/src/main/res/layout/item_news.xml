@@ -9,8 +9,8 @@
     android:clickable="true"
     android:focusable="true"
     app:cardCornerRadius="12dp"
-    app:strokeWidth="0dp"
-    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
+    app:strokeWidth="?attr/rdCardStroke"
+    app:cardBackgroundColor="?attr/rdCard">
 
     <LinearLayout
         android:layout_width="match_parent"

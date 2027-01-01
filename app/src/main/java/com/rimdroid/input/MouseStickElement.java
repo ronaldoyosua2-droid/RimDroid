@@ -105,7 +105,51 @@ public class MouseStickElement extends ControlElement {
 
     @Override public void reset() { pointerId = -1; knobX = knobY = 0; }
 
+    // Glass theme: the pad is a fingerprint that lights up slowly, like moving a hologram by hand.
+    private static final float HEAT_MS = 1600f, COOL_MS = 450f, OUTER_MS = 400f;
+    private final GlassStyle.Fire fire = new GlassStyle.Fire();
+    private float heat, glow, outer;
+
+    @Override void prepareGlass(GlassStyle g, java.util.List<Runnable> work) {
+        float r = knobR(), unit = dp(1) * scale;
+        work.add(() -> { g.prepareBody(r, r, r); g.preparePad(r, unit); });
+    }
+
+    private void drawGlass(Canvas c, GlassStyle g) {
+        float cx = centerX(), cy = centerY(), unit = dp(1) * scale;
+        float kx = cx + knobX, ky = cy + knobY;
+        boolean on = pointerId >= 0;
+        long now = view.frameTime();
+        float dt = view.frameDelta();
+        if (!g.motion) { heat = glow = outer = on ? 1f : 0f; fire.clear(); }
+        else {
+            if (on) {
+                if (glow == 0f) heat = 0f;   // cold: burn in from the middle again
+                heat = Math.min(1f, heat + dt / HEAT_MS);
+                glow = Math.min(1f, glow + dt / OUTER_MS);
+            } else glow = Math.max(0f, glow - dt / COOL_MS);
+            outer = on ? Math.min(1f, outer + dt / OUTER_MS) : Math.max(0f, outer - dt / OUTER_MS);
+            fire.step(on && g.fire, knobX / unit, knobY / unit, dt);
+            if (on || glow > 0f || outer > 0f || fire.alive()) view.needFrame();
+        }
+
+        g.drawOuter(c, cx, cy, unit, outer, now, shown);
+        g.drawStickRing(c, cx, cy, outerR(), shown);
+        g.drawBody(c, kx, ky, knobR(), knobR(), knobR(), glow * GlassStyle.easeOut(heat), shown);
+        // Once lit it breathes a little.
+        float breath = heat >= 1f && g.motion ? .89f + .11f * (float) Math.cos(now % 1800 * Math.PI * 2 / 1800) : 1f;
+        g.drawFingerprint(c, kx, ky, knobR(), heat, glow * breath, shown);
+        fire.draw(c, g, cx, cy, unit, shown);
+        if (highlighted) {
+            stroke.setColor(0xFF33C0FF);
+            stroke.setStrokeWidth(dp(3));
+            c.drawCircle(cx, cy, outerR(), stroke);
+        }
+    }
+
     @Override public void draw(Canvas c) {
+        GlassStyle glass = view.glass(this);
+        if (glass != null) { drawGlass(c, glass); return; }
         float cx = centerX(), cy = centerY();
         fill.setColor(0x00FFFFFF | ((int)(alpha * 0.30f) << 24));
         stroke.setColor(0x00FFFFFF | (Math.min(255, alpha + 30) << 24));

@@ -9,6 +9,18 @@
     android:layout_height="match_parent"
     tools:context=".LauncherActivity">
 
+    <FrameLayout
+        android:id="@+id/launcher_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <!-- The moving picture of the space theme (LauncherActivity.applySpaceTheme). -->
+    <ViewStub
+        android:id="@+id/space_background_stub"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout="@layout/space_background" />
+
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appbar_layout"
         android:layout_width="match_parent"
@@ -45,6 +57,7 @@
             app:menu="@menu/menu_bottom_nav"
             app:paddingBottomSystemWindowInsets="true" />
     </com.google.android.material.appbar.AppBarLayout>
+    </FrameLayout>
 
     <!-- Drawer panel: the menu, then a pinned bottom row of link icons between two divider lines
          (GitHub / X / Reddit / Support), so the four external links don't eat four menu rows.
@@ -53,6 +66,7 @@
          the menu needs. Was 300dp (the standard drawer width, which Zomdroid also uses); widened
          to 320dp so the longer menu entries keep to one line. -->
     <LinearLayout
+        android:id="@+id/drawer_panel"
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"

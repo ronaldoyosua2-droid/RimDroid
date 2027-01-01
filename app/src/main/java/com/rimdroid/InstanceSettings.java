@@ -232,6 +232,34 @@ public class InstanceSettings {
         real.edit().putBoolean(pfx + "haptic", v).apply();
     }
 
+    // --- Auto-hide: on-screen buttons unused for 5 s disappear until tapped. Default OFF. ---
+    public boolean isAutoHideControls() {
+        return real.getBoolean(pfx + "auto_hide_controls", global.isAutoHideControls());
+    }
+
+    public void setAutoHideControls(boolean v) {
+        real.edit().putBoolean(pfx + "auto_hide_controls", v).apply();
+    }
+
+    // --- Glass theme of the on-screen controls (input.GlassStyle). Default ON in the clone. ---
+    public boolean isGlassControls() { return real.getBoolean(pfx + "glass_controls", true); }
+    public void setGlassControls(boolean v) { real.edit().putBoolean(pfx + "glass_controls", v).apply(); }
+
+    /** Strength of the glass at rest, percent; replaces the opacity set per button in the editor. */
+    public int getGlassOpacity() { return Math.max(10, Math.min(100, real.getInt(pfx + "glass_opacity", 100))); }
+    public void setGlassOpacity(int v) { real.edit().putInt(pfx + "glass_opacity", v).apply(); }
+
+    /** The same for the controls that auto-hide, used while auto-hide is on; past 100 the glass gets a dark body. */
+    public int getGlassHidingOpacity() { return Math.max(10, Math.min(200, real.getInt(pfx + "glass_hiding_opacity", 150))); }
+    public void setGlassHidingOpacity(int v) { real.edit().putInt(pfx + "glass_hiding_opacity", v).apply(); }
+
+    /** The ring around the cursor pad while it is used: 0 off, 1 faint, 2 full. */
+    public int getGlassOuter() { return Math.max(0, Math.min(2, real.getInt(pfx + "glass_outer", 1))); }
+    public void setGlassOuter(int v) { real.edit().putInt(pfx + "glass_outer", v).apply(); }
+
+    public boolean isGlassFire() { return real.getBoolean(pfx + "glass_fire", true); }
+    public void setGlassFire(boolean v) { real.edit().putBoolean(pfx + "glass_fire", v).apply(); }
+
     // --- Compatibility mode: box64 dynarec tuning that dodges the deep "won't launch past the loading
     // dots / black screen" bug on affected devices (Adreno 610/725, weak-Vulkan Mali). Discovered via a
     // tester: sets BOX64_DYNAREC_WEAKBARRIER=2 + BOX64_DYNAREC_X87DOUBLE=1 in GameLauncher (reshapes the
